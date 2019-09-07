@@ -8,7 +8,7 @@ The gist of the kernel approach is to give the following information:
 
 You basically just say, "Here's what I want to do for a given thread, and here's how many threads I have." With this information, a compiler and / or library can then launch those threads in whatever manner it wants. If you're on the CPU, you can wrap the kernel in a simple for loop. If you're on the GPU you can launch it as a GPU kernel, splitting the parallelism both within and between the GPU's vector units. If you're on the Intel MIC, you can tile the parallelism for caching.
 
-As far as I can tell, this is the most portable approach we currently have for **general** computations. You can, of course, use tuned libraries for specific computations and create Domain Specific Languages for slightly less specific cases. But this approach allows you to define the "kernel" however you want.
+As far as I can tell, this is the most portable approach we currently have for **general** computations. You can, of course, use tuned libraries for specific computations and create Domain Specific Languages for slightly less specific cases. But this approach allows you to define the "kernel" however you want for truly generic computations. 
 
 # How To Express a Kernel in C++
 
@@ -95,3 +95,45 @@ Everything is fine when you're running on the CPU, but things get uglier when yo
 This, to me, is the crux of getting things working in a generic kernel launching approach in C++. If you want things to work on the GPU, and you cannot address an object created on the CPU, then you need to **copy** the object to the GPU. To accommodate this, it's easiest to create your own Array class, preferably a multi-dimensional Array class since most science uses arrays with multiple dimensions. This Array class needs Array metadata that is stored in simple compile-time known arrays (not pointers). Only the Array class's __data__ should be a pointer that is allocated. If you want to use this Array on the GPU, allocate it with `cudaMalloc()`. If you want to use it on the CPU, just use `malloc()`. If you want to use it on both without having to copy explicitly, use `cudaMallocManaged()`.
 
 In this copy, you have to explicitly override the class's "move and copy constructors" to copy the metadata explicitly but simply move the data pointer itself. However, you must be careful to only allow the last used copy of the object to deallocate that data pointer. This can be done either by keeping track of a reference count shared by all objects or by keeping track of the original object's pointer.
+
+Further, you need to pass these Array classes by **value**, not by **reference**, and you're relying on the cheap and dirty shallow copy for efficiency in the pass by value. If you want to do a so-called "deep" copy, which copies the data from one object to another rather than sharing the same pointer, you'll need to create an explicit routine for this. 
+
+## Function Inlining
+
+If you call a function from a GPU pointer, unless the called function does a *lot* of work over most of the GPU's thread indices, it's not worth the performance hit. In the case of relatively small function calls, you'll want to define that function upon definition rather than waiting so that the compiler can inline it.
+
+## Private Variables
+
+To define private variables that every thread on the GPU has a copy of, you must define an array with a size that is known at compile time because the GPU cannot handle variable length arrays on the stack. It must know the size of the stack frame for any GPU kernel at compile time. On the CPU, most compilers have extensions for putting Variable Length Arrays on the function's stack frame, but this will give a compile-time warning when using `nvcc`. 
+
+## Class Data Members
+
+In C++, the whole point of a class is that the object has its own data to operate on, so it should be no surprise that you will often access your own class data in a GPU kernel. However, again, you cannot access your class's `this` pointer because it is pointing to CPU data. Therefore, when you're creating C++ Lambda kernels to pass to a launcher, you need to avoid using the `this` pointer. While in C++17, you're allowed to create Labmdas that capture the `*this` object by value, this can be very inefficient when you have a lot of data. The best thing to do in this case is to create a local reference in the class function containing the Lambda. An example of doing this with YAKL is below:
+
+```C++
+class Exchange {
+...
+  int nPack;
+  real *haloSendBufW_cpu;
+  real *haloSendBufE_cpu;
+...
+  inline void haloPackN_x(Domain const &dom, realArr const &a, int const n) {
+    auto &haloSendBufW = this->haloSendBufW;
+    auto &haloSendBufE = this->haloSendBufE;
+    auto &nPack        = this->nPack       ;
+    yakl::parallel_for( n*dom.nz*dom.ny*hs , YAKL_LAMBDA (int iGlob) {
+      int v, k, j, ii;
+      unpackIndices(iGlob,n,dom.nz,dom.ny,hs,v,k,j,ii);
+      int nGlob = dom.nz*dom.ny*hs;
+      haloSendBufW(nPack*nGlob+iGlob) = a(v,hs+k,hs+j,hs    +ii);
+      haloSendBufE(nPack*nGlob+iGlob) = a(v,hs+k,hs+j,dom.nx+ii);
+    });
+    nPack = nPack + n;
+  }
+...
+};
+```
+
+## Nested Loops
+
+This is true whether you choose a kernel-based approach or a directives-based approach, but often it's not wise to try to assign different loops to different levels of parallelism on the GPU (i.e., within an SM versus among multiple SMs). In a directives-based approach, it's best to collapse the parallelism and let the compiler split it how it wants. For kernel-based approaches, it is the same. It's often best to give the launcher a single index and then split that index into multiple dimensions inside the kernel. An example of this is in the code above using YAKL's index unpacking utility. 

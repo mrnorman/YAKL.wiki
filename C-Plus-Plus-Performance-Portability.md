@@ -1,22 +1,22 @@
 # The Kernel Approach
 
-Performance portability is a bit of a unicorn in the real world. We all want something that works optimally on all architectures with a single source, but in the real world, we have to make compromises. The goal should be to find the route with the fewest limitations. When it comes to portability, the "kernel" model has a lot of advantages. This is the model used in Nvidia's CUDA language.
+Performance portability is a bit of a unicorn in the real world. We all want something that works optimally on all architectures with a single source, but in the real world, we have to make compromises. The goal should be to find the route with the fewest limitations and the most flexibility. When it comes to portability, the "kernel" model has a lot of advantages. This is the model used in Nvidia's CUDA language, for instance.
 
 The gist of the kernel approach is to give the following information:
 1. A kernel that performs the work of a single thread
 2. The number of threads to run
 
-You basically just say, "Here's what I want to do for a given thread, and here's how many threads I have." With this information, a compiler and / or library can then launch those threads in whatever manner it wants. If you're on the CPU, you can wrap the kernel in a simple for loop. If you're on the GPU you can launch it as a GPU kernel, splitting the parallelism both within and between the GPU's vector units. If you're on the Intel MIC, you can tile the parallelism for caching.
+You basically just say, "Here's what I want to do for a given thread, and here's how many threads I have." With this information, a compiler and / or library can then launch those threads in whatever manner it wants. If you're on the CPU, you can wrap the kernel in a simple `for` loop. If you're on the GPU you can launch it as a GPU kernel, splitting the parallelism both within and between the GPU's vector units. If you're on the Intel MIC, you can tile the parallelism for caching and perhaps use a `#pragma ivdep` clause just outside the innermost loop to tell the compiler to Ignore Vector DEPendencies and hopefully land the code on the vector units.
 
-As far as I can tell, this is the most portable approach we currently have for **general** computations. You can, of course, use tuned libraries for specific computations and create Domain Specific Languages for slightly less specific cases. But this approach allows you to define the "kernel" however you want for truly generic computations.
+As far as I can tell, this is the most portable approach we currently have for **general** computations. You can, of course, use tuned libraries like cuBLAS and cuFFT for specific computations and create Domain Specific Languages for slightly less specific cases. But the kernel approach allows you to define the "kernel" however you want for truly generic computations.
 
-A well-coded directives-based approach like OpenACC or OpenMP offload will do this anyway, only the kernel is code inside a set of tightly nested loops, and the number of threads are the product of the loop dimensions. In the C++ kernel-based approach, though, you can explicitly launch the kernel code on different backends yourself rather than having to rely on the compiler to do the right thing or waiting on them to implement the specific backend you want. Also, compared to Fortran compilers, C++ compilers do a much better job of function inlining, making it easier to write modular code and perform many nested function calls in a kernel. 
+A well-coded directives-based approach like OpenACC or OpenMP offload will do this anyway, but the kernel is code inside a set of tightly nested loops, and the number of threads for the kernel are the product of the loop dimensions. In the C++ kernel-based approach, though, you can explicitly launch the kernel code on different backends **yourself** rather than having to rely on the compiler to do the right thing or waiting on them to implement the specific backend you want and how you want it. Also, compared to Fortran compilers, C++ compilers do a much better job of function inlining, making it easier to write modular code that still performs well and perform many nested function calls inside a kernel. 
 
 # How To Express a Kernel in C++
 
-To launch a kernel in the context of its expressed parallelism in multiple ways, you must be able to **pass** the kernel as a function parameter. In C++, this means it needs to be a class object. It's true that you can pass functions in C and C++, but that's an unsafe and perhaps less performant thing to do. There is no type checking for function pointers, for instance, and usually a C++ compiler can inline the kernel's function when it's a class object.
+To launch a kernel in the context of its expressed parallelism in multiple ways, you must be able to **pass** the kernel as a function parameter. In C++, this means it needs to be a class object. It's true that you can pass functions as pointers in C and C++, but that's an unsafe and probably less performant approach. There is no checking whatsoever for parameters of function pointers, and usually a C++ compiler can inline the kernel's function when it's a class object, but never when it's a function pointer. That's not to mention the fact that you cannot use a CPU function pointer on the GPU because they use different memory address spaces.
 
-So, you're passing a class object that "does something". That essentially means a class method (a class function). The launcher you're passing your kernel to needs to know what function to call. While you could just agree on a common function name for all of your kernel class objects to use, a more convenient thing to do is to simply overload the parentheses, `()`, operator. The benefit of this is that when you use the parentheses operator on the class object, it **looks** just like a function call. A C++ class that overloads the parentheses operator is called a "[functor](https://www.geeksforgeeks.org/functors-in-cpp/)". An example of a functor that adds two arrays, `a` and `b`, and stores the result in `c` is below:
+So, you're passing a class object that "does something". That implies you're using a class method (a class function). The launcher you're passing your kernel to needs to know **which** function to call. While you could just agree on a common function name (e.g., `BillyBob()`) for all of your kernel class objects to use, a more convenient thing to do is to simply overload the parentheses, `()`, operator. The benefit of this is that when you use the parentheses operator on the class object, it **looks** just like a function call. A C++ class that overloads the parentheses operator is called a "[functor](https://www.geeksforgeeks.org/functors-in-cpp/)". An example of a functor that adds two arrays, `a` and `b`, and stores the result in `c` is below:
 
 ```C++
 class AddKernel {
@@ -28,15 +28,15 @@ public:
     c = cIn;
   }
   void operator() (int const i) {
-    c(i) = a(i) + b(i);
+    c[i] = a[i] + b[i];
   }
 };
 ```
 
-For those less familiar with C++, the function with no return type and the same name as the class is called the "constructor", and in this case, it just initializes the pointers so the `operator()` function can operate on them. Notice that the `operator()` function takes a single parameter: the thread ID. You would then pass an instance of this class to a launcher that would run it with something like the following on the CPU in serial:
+For those less familiar with C++, the function with no return type that has the same name as the class is called the "constructor", and in this case, it just initializes the pointers so the `operator()` function can operate on them. Notice that the `operator()` function takes a single parameter: the thread ID; and the function does something specific to that thread ID. You would then pass an instance of this class to a launcher function that would run it with something like the following on the CPU in serial:
 
 ```C++
-function launcher(int nThreads, AddKernel kernel) {
+function launcher(int nThreads, AddKernel &kernel) {
   for (int i=0; i<nThreads; i++) {
     kernel(i);
   }
@@ -53,44 +53,44 @@ __global__ void cudaKernel(ulong const nThreads, AddKernel kernel) {
   }
 }
 int const vectorSize = 128;
-function launcher(int nThreads, AddKernel kernel) {
+function launcher(int nThreads, AddKernel &kernel) {
   cudaKernel <<< (nIter-1)/vectorSize+1 , vectorSize >>> ( nThreads , kernel );
 }
 ```
 
-The point is that we can take this kernel in the form of a functor and run it on multiple backends pretty easily. This is the gist of C++ performance portability. From here, it's all improvements and more convenient syntax.
+The point is that we can take this kernel in the form of a functor and run it on multiple backends pretty easily. This is the gist of C++ performance portability.
 
 # C++ "Lambda"s
 
-When your functor works on a lot of variables, it can be a real pain to have to explicitly create functors for every single operator. That's a lot of wasted lines of code. Enter the C++ "[Lambda](https://en.cppreference.com/w/cpp/language/lambda)." A Lambda is a convenient way to create a functor without all of the tedium. The real benefit of a Lambda is the "capture" clause, which automatically defines and initializes variables in the functor for you. All Lambdas are by definition "anonymous" functors because the classes are never actually named since they're only used once. As an example, the kernel you saw before could be expressed as the following as a Lambda:
+When your functor uses a lot of variables, it can be a real pain to have to explicitly create functors for every single kernel, declaring and initializing those variables in each functor, and having to explicitly create functor objects. That's a **lot** of wasted code. Enter the C++ "[Lambda](https://en.cppreference.com/w/cpp/language/lambda)." A Lambda is a convenient way to create a functor without all of the tedium. I've heard it called "syntactic sugar" for creating functors that are only used once or have a small body of code. The real benefit of a Lambda is the "capture" clause (e.g., `[var1,var2,&var3]`), which automatically defines and initializes variables from the surrounding context in the functor for you. All Lambdas are "anonymous" functors because the classes are never named since they're only used once. It would be nice if you could name a Lambda in C++ so when you profile the code, the function name is sensible. _A note of warning, Lambda function names in the symbol table tend to be pretty unwieldy._
+
+As an example, the AddKernel functor you saw before could be expressed as the following as a Lambda:
 
 ```C++
-float *a, *b, *c;
-// Allocate a, b, and c
 auto myKernel = [a,b,c] (int i) { c[i] = a[i] + b[i]; };
 ```
 
-The `auto` keyword, by the way, is just a convenience, where the compiler will assign the type based on compile-time deduction. 
+The `auto` keyword, by the way, is just a convenience, where the compiler will assign the object type based on compile-time deduction. It the only way I know of to **store** a functor object, though often, people just declare the functor in place as a function parameter to the kernel launcher. 
 
-That's one line of code instead of twelve for this simple case. It becomes more drastic the more variables you use in the capture clause. Lambdas are also nice because they allow you to keep the kernel's code within the context it was originally in, grabbing variables from that context and creating a functor on the fly. If you have five successive kernels (i.e., five separate loops) in a given function, they can all __stay__ in that function together like they originally were. This often makes the code easier to read and follow.
+Notice the Lambda is only **one** line of code instead of **twelve** for this simple case. It becomes more drastic the more variables you use in the capture clause. Lambdas are also nice because they allow you to keep the kernel's code within the context it was originally in, grabbing variables from that context and creating a functor on the fly. If you have five successive kernels (i.e., five separate loops) in a given function, they can all stay in that function together like they originally were. This often makes the code easier to read and follow.
 
-# Templating
+# C++ Templates
 
-To be honest, I'm not a fan of "meta"-templating because eventually the code becomes too hard to follow. But judicious use of single-level or at most two-level templating can be quite nice. A C++ template allows the compiler to generate a function on the fly based on how it is called. The example launchers above are not very useful because they only work with __one__ kernel. We can change them to use templates to then work with __any__ kernel functor as follows:
+To be honest, I'm not a fan of "meta"-templating because eventually the code becomes too hard to follow. But judicious use of templating can be quite nice. A C++ template allows the compiler to generate a function on the fly based on how it is called. The example launchers you saw above are not very useful because they only work with __one__ functor object type. We can change them to use templates to then work with __any__ kernel functor as follows:
 
 ```C++
-template <class F> void parallel_for( int const nIter , F f ) { 
+template <class F> void parallel_for( int const nIter , F &f ) { 
   for (int i=0; i<nIter; i++) {
     f(i);
   }
 }
 ```
 
-When you call parallel_for with the AddKernel functor, the compiler will generate a version of this function with that object type. When you next call it with another functor (say from a Lambda), the compiler will generate yet another version. It's a convenience that allows you to write the launcher code only once for any kernel.
+When you call parallel_for with the AddKernel functor, the compiler will generate a version of this function with that object type. When you next call it with another functor (say from a Lambda), the compiler will generate yet another version of this launcher function. It's a convenience that allows you to write the launcher code only once for any kernel.
 
-# An Example
+# From Loops To Kernels: An Example
 
-Consider the following CPU code:
+Consider the following CPU code, which computes a Runge-Kutta update based on weights and previous states and tendencies:
 
 ```C++
 inline void applyTendencies(realArr &state2, real const c0, realArr const &state0,
@@ -111,7 +111,28 @@ inline void applyTendencies(realArr &state2, real const c0, realArr const &state
 }
 ```
 
-Once this is transformed into a Lambda-based kernel launcher using the YAKL library, this code becomes:
+In Fortran, this function would look like:
+
+```FORTRAN
+subroutine applyTendencies(state2, c0, state0, c1, state1, ct, tend)
+  real, intent(  out) :: state2(:,:,:,:)
+  real, intent(in   ) :: c0, c1, ct
+  real, intent(in   ) :: state0(:,:,:,:), state1(:,:,:,:), tend  (:,:,:,:)
+  do l=1,numState
+    do k=1,nz
+      do j=1,ny
+        do i=1,nx
+          state2(i,j,k,l) = c0 * state0(i,j,k,l) + &
+                            c1 * state1(i,j,k,l) + &
+                            ct * dom.dt * tend(i,j,k,l)
+        enddo
+      enddo
+    enddo
+  enddo
+end subroutine applyTendencies
+```
+
+Once this is transformed into a Lambda-based kernel launcher using the [YAKL](https://github.com/mrnorman/YAKL) library, this code becomes:
 
 ```C++
 inline void applyTendencies(realArr &state2, real const c0, realArr const &state0,
@@ -132,25 +153,25 @@ inline void applyTendencies(realArr &state2, real const c0, realArr const &state
 }
 ```
 
-I like to leave the `for` loops commented to better describe what's going on in the kernel launch. This code works both on the CPU and the GPU with a single source, and yes, it shamelessly copies the Kokkos syntax with the exception of the index unpacking for tightly nested loops.
+I like to leave the `for` loops commented to better describe what's going on in the kernel launch itself, since the syntax still seems kind of ugly to me. This code works both on the CPU and the GPU with a single source, and yes, it shamelessly copies the [Kokkos](https://github.com/kokkos/kokkos) syntax with the exception of the index unpacking for tightly nested loops.
 
 # GPU Limitations and the Pains They Cause
 
-This point on is going to get a little more into the weeds. From a user's perspective, the most important thing to get from this section is that when running on the GPU, you cannot use just any class in your functors and Lambdas. You need to use an array / data class provided to you by the C++ library you're using (Kokkos, Raja, YAKL, etc.) unless you know what you're doing.
+_From this point on, things are going to get a little more into the weeds. From a user's perspective, the most important thing to get from this section is that when running on the GPU, you cannot use just any class in your Lambda capture lists. You need to use an array / data class provided to you by the C++ library you're using (Kokkos, Raja, YAKL, etc.) unless you know what you're doing._
 
-Everything is fine when you're running on the CPU, but things get uglier when you try to run on the GPU. The crux of the problem is that you have two separate memory address spaces: (1) main memory and (2) GPU memory. Pointers in CPU memory are not valid on the GPU, and vice versa. So, if you create an object on the CPU and then try to use it on the GPU, you'll get an invalid memory address error. Because of this, we have to introduce something new that works on single and multiple memory address spaces. 
+Everything is fine when you're running on the CPU, but things get uglier when you try to run on the GPU. The primary reason is that you have two separate memory address spaces: (1) main memory and (2) GPU memory. Pointers in CPU memory are not valid on the GPU, and vice versa. So, if you create an object on the CPU and then try to use it on the GPU, you'll get an invalid memory address error. Because of this, we have to introduce something new that works on single and multiple memory address spaces. 
 
 ## Shallow Copy Arrays
 
-This, to me, is the crux of getting things working in a generic kernel launching approach in C++. If you want things to work on the GPU, and you cannot address an object created on the CPU, then you need to **copy** the object to the GPU. To accommodate this, it's easiest to create your own Array class, preferably a multi-dimensional Array class since most science uses arrays with multiple dimensions. This Array class needs Array metadata that is stored in simple compile-time known arrays (not pointers). Only the Array class's __data__ should be a pointer that is allocated. If you want to use this Array on the GPU, allocate it with `cudaMalloc()`. If you want to use it on the CPU, just use `malloc()`. If you want to use it on both without having to copy explicitly, use `cudaMallocManaged()`.
+This, to me, is the crux of getting things working in a generic kernel launching approach in C++. If you want things to work on the GPU, and you cannot address an object created on the CPU, then you need to **copy** the object to the GPU. To accommodate this, it's easiest to create your own Array class, preferably a multi-dimensional Array class since most science uses arrays with multiple dimensions. This Array class needs Array metadata that is stored in simple compile-time known arrays (not pointers). Only the Array class's __data__ should be a pointer that is allocated. If you want to use this Array on the GPU, allocate it with `cudaMalloc()`. If you want to use it on the CPU, use `malloc()`. If you want to use it on both without having to copy explicitly, use `cudaMallocManaged()`.
 
-In this copy, you have to explicitly override the class's "move and copy constructors" to copy the metadata explicitly but simply move the data pointer itself. However, you must be careful to only allow the last used copy of the object to deallocate that data pointer. This can be done either by keeping track of a reference count shared by all objects (more complicated, but always works) or by keeping track of the original object's pointer (simpler, but sometimes fails).
+When you pass any data class you use in your kernel functors to the GPU, you must do so by **value**, not by **reference**, again because you cannot use CPU pointers on the GPU. To do this properly, you usually have to explicitly override the class's default "move and copy constructors" to copy the class's metadata explicitly but simply move the data pointer itself (essentially sharing it between the original and the GPU copy). However, you must be careful to only allow the last used copy of the object to deallocate that data pointer. This can be done either by keeping track of a reference count shared by all objects (more complicated, but always works) or by keeping track of the original object's pointer (simpler, but sometimes fails).
 
-Further, you need to pass these Array classes by **value**, not by **reference**, and you're relying on the cheap and dirty shallow copy for efficiency in the pass by value. If you want to do a so-called "deep" copy, which copies the data from one object to another rather than sharing the same pointer, you'll need to create an explicit routine for this. 
+When you share the data pointer, this is considered a "shallow" copy because the full object isn't being replicated. If you want to do a so-called "deep" copy, which copies the data from one allocated buffer to another, you'll need to create an explicit routine for this rather than using the `=` operator or copy and move constructors.
 
 ## Function Inlining
 
-If you call a function from a GPU pointer, unless the called function does a *lot* of work over most of the GPU's thread indices, it's not worth the performance hit. In the case of relatively small function calls, you'll want to define that function upon definition rather than waiting so that the compiler can inline it.
+If you call a function from a GPU kernel, unless the called function does a *lot* of work over most of the GPU's thread indices, it's not worth the performance hit. GPU function calls flush the register page and cache, requiring fetches from DRAM for all data inside the called function. In the case of relatively small function calls, you'll want to define that function upon definition rather than waiting so that the compiler can inline it for sake of performance.
 
 ## Private Variables
 

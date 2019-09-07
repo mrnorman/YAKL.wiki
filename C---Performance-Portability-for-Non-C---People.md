@@ -134,7 +134,7 @@ class Exchange {
 };
 ```
 
-The lines starting with `auto` are the ones that create the local references that allow this code to work on the GPU.
+The lines starting with `auto` are the ones that create the local references that allow this code to work on the GPU. `YAKL_LAMBDA` is a macro that expands to `[=] __host__ __device__` just like the `KOKKOS_LAMBDA` does.
 
 ## Nested Loops
 

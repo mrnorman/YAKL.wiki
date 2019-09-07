@@ -134,6 +134,8 @@ class Exchange {
 };
 ```
 
+The lines starting with `auto` are the ones that create the local references that allow this code to work on the GPU.
+
 ## Nested Loops
 
 This is true whether you choose a kernel-based approach or a directives-based approach, but often it's not wise to try to assign different loops to different levels of parallelism on the GPU (i.e., within an SM versus among multiple SMs). In a directives-based approach, it's best to collapse the parallelism and let the compiler split it how it wants. For kernel-based approaches, it is the same. It's often best to give the launcher a single index and then split that index into multiple dimensions inside the kernel. An example of this is in the code above using YAKL's index unpacking utility. 

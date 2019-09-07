@@ -22,7 +22,7 @@ So, you're passing a class object that "does something". That essentially means 
 class AddKernel {
 float *a, *b, *c;
 public:
-  addKernel(float *aIn, float *bIn, float *cIn) {
+  AddKernel(float *aIn, float *bIn, float *cIn) {
     a = aIn;
     b = bIn;
     c = cIn;
@@ -33,7 +33,7 @@ public:
 };
 ```
 
-Notice that the `operator()` function takes a single parameter: the thread ID. You would then pass an instance of this class to a launcher that would run it with something like the following on the CPU in serial:
+For those less familiar with C++, the function with no return type and the same name as the class is called the "constructor", and in this case, it just initializes the pointers so the `operator()` function can operate on them. Notice that the `operator()` function takes a single parameter: the thread ID. You would then pass an instance of this class to a launcher that would run it with something like the following on the CPU in serial:
 
 ```C++
 function launcher(int nThreads, AddKernel kernel) {

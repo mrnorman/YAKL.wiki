@@ -127,9 +127,9 @@ subroutine applyTendencies(state2, c0, state0, c1, state1, ct, tend)
     do k=1,nz
       do j=1,ny
         do i=1,nx
-          state2(i,j,k,l) = c0 * state0(i,j,k,l) + &
-                            c1 * state1(i,j,k,l) + &
-                            ct * dom.dt * tend(i,j,k,l)
+          state2(i,j,k,l) = c0 *    state0(i,j,k,l) + &
+                            c1 *    state1(i,j,k,l) + &
+                            ct * dt * tend(i,j,k,l)
         enddo
       enddo
     enddo

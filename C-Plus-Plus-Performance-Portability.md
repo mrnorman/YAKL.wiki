@@ -160,6 +160,18 @@ inline void applyTendencies(realArr &state2, real const c0, realArr const &state
 
 I like to leave the `for` loops commented to better describe what's going on in the kernel launch itself, since the syntax still seems kind of ugly to me. This code works both on the CPU and the GPU with a single source, and yes, it shamelessly copies the [Kokkos](https://github.com/kokkos/kokkos) syntax with the exception of the index unpacking for tightly nested loops.
 
+## Some Notes for Fortran Users
+
+Hopefully the code above gives a good example of what something written in Fortran directives would look like in a C++ kernel-based approach. It always begs the question, though: Why bother moving to C++? I've programmed quite a bit in both contexts, and here are my thoughts:
+
+1. The OpenACC and OpenMP runtimes often have a difficult time dealing with Fortran data structures that are even remotely modern (pointers, ISO C bindings, derived types with allocatables, etc.). In my experience, this is the second-buggiest part of directives-based approaches, second only to function call directives.
+2. In directives-based approaches, you're relying on the compiler to do everything for you when you want to move to a new hardware back-end (like Intel MIC or AMD GPUs), and this can take a lot of time for compiler developers to implement.
+3. C++ compilers do a much better job of inlining function calls than Fortran compilers do. In Fortran, you often have to use the `!$acc routine(...)` clause for function calls. Not only does this tend to perform badly, but it's also in my experience the buggiest feature of OpenACC.
+4. In C++ and CUDA, you can use CUDA Managed Memory to shuffle data back and forth for you just by changing the allocation of your data buffer in your Array classes. In Fortran, you must rely on the compiler to do this, and thus far, only Nvidia's PGI compiler does this for you.
+5. C++, being used significantly more in mainstream industry than Fortran, naturally has much more mature compilers with fewer bugs than you find in Fortran.
+6. C++ templating usually means you have to write **significantly** less code, and it basic type templating is very convenient. In Fortran, for a generic function with multiple data types, you have to explicitly create a Fortran `interface` block that maps a generic function to multiple explicitly implemented functions based on multiple data types.
+
+
 # GPU Limitations and the Pains They Cause
 
 _From this point on, things are going to get a little more into the weeds. From a user's perspective, the most important thing to get from this section is that when running on the GPU, you cannot use just any class in your Lambda capture lists. You need to use an array / data class provided to you by the C++ library you're using (Kokkos, Raja, YAKL, etc.) unless you know what you're doing._

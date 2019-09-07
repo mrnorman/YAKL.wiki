@@ -88,6 +88,48 @@ template <class F> void parallel_for( int const nIter , F f ) {
 
 When you call parallel_for with the AddKernel functor, the compiler will generate a version of this function with that object type. When you next call it with another functor (say from a Lambda), the compiler will generate yet another version. It's a convenience that allows you to write the launcher code only once for any kernel.
 
+# An Example
+
+Consider the following CPU code:
+
+```C++
+  inline void applyTendencies(realArr &state2, real const c0, realArr const &state0,
+                                               real const c1, realArr const &state1,
+                                               real const ct, realArr const &tend, Domain const &dom) {
+    for (int l=0; l<numState; l++) {
+      for (int k=0; k<dom.nz; k++) {
+        for (int j=0; j<dom.ny; j++) {
+          for (int i=0; i<dom.nx; i++) {
+            state2(l,hs+k,hs+j,hs+i) = c0 * state0(l,hs+k,hs+j,hs+i) + c1 * state1(l,hs+k,hs+j,hs+i) +
+                                       ct * dom.dt * tend(l,k,j,i);
+          }
+        }
+      }
+    }
+  }
+```
+
+Once this is transformed into a Lambda-based kernel launcher using the YAKL library, this code becomes:
+
+```C++
+  inline void applyTendencies(realArr &state2, real const c0, realArr const &state0,
+                                               real const c1, realArr const &state1,
+                                               real const ct, realArr const &tend, Domain const &dom) {
+    // for (int l=0; l<numState; l++) {
+    //   for (int k=0; k<dom.nz; k++) {
+    //     for (int j=0; j<dom.ny; j++) {
+    //       for (int i=0; i<dom.nx; i++) {
+    yakl::parallel_for( numState*dom.nz*dom.ny*dom.nx , YAKL_LAMBDA (int const iGlob) {
+      int l, k, j, i;
+      unpackIndices(iGlob,numState,dom.nz,dom.ny,dom.nx,l,k,j,i);
+      state2(l,hs+k,hs+j,hs+i) = c0 * state0(l,hs+k,hs+j,hs+i) + c1 * state1(l,hs+k,hs+j,hs+i) +
+                                 ct * dom.dt * tend(l,k,j,i);
+    }); 
+  }
+```
+
+I like to leave the `for` loops commented to better describe what's going on in the kernel launch. This code works both on the CPU and the GPU with a single source, and yes, it shamelessly copies the Kokkos syntax with the exception of the index unpacking for tightly nested loops.
+
 # GPU Limitations and the Pains They Cause
 
 Everything is fine when you're running on the CPU, but things get uglier when you try to run on the GPU. The crux of the problem is that you have two separate memory address spaces: (1) main memory and (2) GPU memory. Pointers in CPU memory are not valid on the GPU, and vice versa. So, if you create an object on the CPU and then try to use it on the GPU, you'll get an invalid memory address error. Because of this, we have to introduce something new that works on single and multiple memory address spaces. 

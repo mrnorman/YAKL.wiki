@@ -95,12 +95,14 @@ Consider the following CPU code:
 ```C++
   inline void applyTendencies(realArr &state2, real const c0, realArr const &state0,
                                                real const c1, realArr const &state1,
-                                               real const ct, realArr const &tend, Domain const &dom) {
+                                               real const ct, realArr const &tend,
+                                               Domain const &dom) {
     for (int l=0; l<numState; l++) {
       for (int k=0; k<dom.nz; k++) {
         for (int j=0; j<dom.ny; j++) {
           for (int i=0; i<dom.nx; i++) {
-            state2(l,hs+k,hs+j,hs+i) = c0 * state0(l,hs+k,hs+j,hs+i) + c1 * state1(l,hs+k,hs+j,hs+i) +
+            state2(l,hs+k,hs+j,hs+i) = c0 * state0(l,hs+k,hs+j,hs+i) +
+                                       c1 * state1(l,hs+k,hs+j,hs+i) +
                                        ct * dom.dt * tend(l,k,j,i);
           }
         }
@@ -114,7 +116,8 @@ Once this is transformed into a Lambda-based kernel launcher using the YAKL libr
 ```C++
   inline void applyTendencies(realArr &state2, real const c0, realArr const &state0,
                                                real const c1, realArr const &state1,
-                                               real const ct, realArr const &tend, Domain const &dom) {
+                                               real const ct, realArr const &tend,
+                                               Domain const &dom) {
     // for (int l=0; l<numState; l++) {
     //   for (int k=0; k<dom.nz; k++) {
     //     for (int j=0; j<dom.ny; j++) {
@@ -122,7 +125,8 @@ Once this is transformed into a Lambda-based kernel launcher using the YAKL libr
     yakl::parallel_for( numState*dom.nz*dom.ny*dom.nx , YAKL_LAMBDA (int const iGlob) {
       int l, k, j, i;
       unpackIndices(iGlob,numState,dom.nz,dom.ny,dom.nx,l,k,j,i);
-      state2(l,hs+k,hs+j,hs+i) = c0 * state0(l,hs+k,hs+j,hs+i) + c1 * state1(l,hs+k,hs+j,hs+i) +
+      state2(l,hs+k,hs+j,hs+i) = c0 * state0(l,hs+k,hs+j,hs+i) +
+                                 c1 * state1(l,hs+k,hs+j,hs+i) +
                                  ct * dom.dt * tend(l,k,j,i);
     }); 
   }

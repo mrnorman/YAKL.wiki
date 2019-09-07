@@ -111,13 +111,18 @@ inline void applyTendencies(realArr &state2, real const c0, realArr const &state
 }
 ```
 
-In Fortran, this function would look like:
+In Fortran, if you were to port this to an accelerator using OpenACC or OpenMP offload, this function would look like:
 
 ```FORTRAN
 subroutine applyTendencies(state2, c0, state0, c1, state1, ct, tend)
   real, intent(  out) :: state2(:,:,:,:)
   real, intent(in   ) :: c0, c1, ct
-  real, intent(in   ) :: state0(:,:,:,:), state1(:,:,:,:), tend  (:,:,:,:)
+  real, intent(in   ) :: state0(:,:,:,:), state1(:,:,:,:), tend(:,:,:,:)
+#ifdef _USE_OPENACC
+  !$acc parallel loop collapse(4)
+#elif defined(_USE_OPENMP)
+  !$omp target teams distribute parallel for simd collapse(4)
+#endif
   do l=1,numState
     do k=1,nz
       do j=1,ny

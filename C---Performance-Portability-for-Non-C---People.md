@@ -134,7 +134,7 @@ class Exchange {
 };
 ```
 
-The lines starting with `auto` are the ones that create the local references that allow this code to work on the GPU. `YAKL_LAMBDA` is a macro that expands to `[=] __host__ __device__` just like the `KOKKOS_LAMBDA` does.
+The lines starting with `auto` are the ones that create the local references that allow this code to work on the GPU. `YAKL_LAMBDA` is a macro that expands to `[=] __host__ __device__` just like the `KOKKOS_LAMBDA` does. The `nvcc` compiler uses this code to create a C++ functor whose operator() method has the `__host__ __device__` attribute, meaning it can be run on either the host or the device.
 
 ## Nested Loops
 

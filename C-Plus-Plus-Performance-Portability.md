@@ -8,7 +8,9 @@ The gist of the kernel approach is to give the following information:
 
 You basically just say, "Here's what I want to do for a given thread, and here's how many threads I have." With this information, a compiler and / or library can then launch those threads in whatever manner it wants. If you're on the CPU, you can wrap the kernel in a simple for loop. If you're on the GPU you can launch it as a GPU kernel, splitting the parallelism both within and between the GPU's vector units. If you're on the Intel MIC, you can tile the parallelism for caching.
 
-As far as I can tell, this is the most portable approach we currently have for **general** computations. You can, of course, use tuned libraries for specific computations and create Domain Specific Languages for slightly less specific cases. But this approach allows you to define the "kernel" however you want for truly generic computations. 
+As far as I can tell, this is the most portable approach we currently have for **general** computations. You can, of course, use tuned libraries for specific computations and create Domain Specific Languages for slightly less specific cases. But this approach allows you to define the "kernel" however you want for truly generic computations.
+
+A well-coded directives-based approach like OpenACC or OpenMP offload will do this anyway, only the kernel is code inside a set of tightly nested loops, and the number of threads are the product of the loop dimensions. In the C++ kernel-based approach, though, you can explicitly launch the kernel code on different backends yourself rather than having to rely on the compiler to do the right thing or waiting on them to implement the specific backend you want. Also, compared to Fortran compilers, C++ compilers do a much better job of function inlining, making it easier to write modular code and perform many nested function calls in a kernel. 
 
 # How To Express a Kernel in C++
 

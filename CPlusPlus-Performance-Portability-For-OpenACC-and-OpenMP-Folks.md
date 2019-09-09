@@ -232,7 +232,7 @@ This, to me, is the crux of getting things working in a generic kernel launching
 
 When you pass any data class you use in your kernel functors to the GPU, you must do so by **value**, not by **reference**, again because you cannot use CPU pointers on the GPU. To do this properly, you usually have to explicitly override the class's default [move and copy constructors](https://www.learncpp.com/cpp-tutorial/15-3-move-constructors-and-move-assignment/) to copy the class's metadata explicitly but simply move the data pointer itself (essentially sharing it between the original and the GPU copy). However, you must be careful to only allow the last used copy of the object to deallocate that data pointer. This can be done either by keeping track of a reference count shared by all objects (more complicated, but always works) or by keeping track of the original object's pointer (simpler, but sometimes fails).
 
-When you share the data pointer, this is considered a "shallow" copy because the full object isn't being replicated but only its metadata. If you want to do a so-called "deep" copy, which copies the data from one allocated buffer to another, you'll need to create an explicit routine for this rather than using the `=` operator or copy and move constructors (à la the Kokkos View API).
+When you share the data pointer, this is considered a "shallow" copy because the full object isn't being replicated but only its metadata. If you want to do a so-called "deep" copy, which copies the data from one allocated buffer to another, you'll need to create an explicit routine for this (à la the Kokkos View API) rather than using the `=` operator or copy and move constructors.
 
 ## Function Inlining
 
@@ -282,7 +282,7 @@ A good place to look is the Kokkos and RAJA wikis:
 * https://github.com/kokkos/kokkos/wiki
 * https://raja.readthedocs.io/en/master
 
-AMD ROCm's HC language and Khronos's SYCLE also implement similar approaches:
+AMD ROCm's HC library and Khronos's SYCL library also implement similar approaches:
 
 * https://rocm-documentation.readthedocs.io/en/latest/Programming_Guides/Programming-Guides.html#hc-programming-guide
 * https://www.khronos.org/files/sycl/sycl-121-reference-card.pdf

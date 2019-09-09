@@ -12,6 +12,8 @@
   * [Class Data Members](#class-data-members)
 - [Further Resources](#further-resources)
 
+***
+
 Performance portability is a bit of a unicorn in the real world. We all want something that works optimally on all architectures with a single source, but in the real world, we have to make compromises. The goal should be to find the route with the fewest limitations and the most flexibility. When it comes to portability, the "kernel" model has a lot of advantages. This is the model used in Nvidia's CUDA language, for instance.
 
 # The Kernel Approach

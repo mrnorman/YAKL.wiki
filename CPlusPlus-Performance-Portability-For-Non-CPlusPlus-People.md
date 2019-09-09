@@ -40,9 +40,9 @@ In the C++ kernel-based approach, though, you can explicitly launch the kernel c
 
 # How To Express a Kernel in C++
 
-To launch a kernel on multiple possible backends, you must be able to **pass** the kernel code as a function parameter. In C++, this essentially means it needs to be a [class object](http://www.cplusplus.com/doc/tutorial/classes/), which is basically just a C struct with functions and inheritance. It's true that you can pass functions as pointers in C and C++, but that's an unsafe and probably less performant approach. There is no checking whatsoever for parameters of function pointers, and usually a C++ compiler can inline the kernel's function when it's a class object, but never when it's a function pointer. That's not to mention the fact that you cannot use a CPU function pointer on the GPU because they use different memory address spaces.
+To launch some kernel code on multiple possible backends, you must be able to **pass** the kernel code as a function parameter. In C++, this essentially means it needs to be a [class object](http://www.cplusplus.com/doc/tutorial/classes/), which is basically just a C struct with functions and inheritance. It's true that you can pass functions as pointers in C and C++, but that's an unsafe and probably less performant approach. There is no checking for parameters of function pointers, and usually a C++ compiler can inline the kernel's function when it's a class object, but never when it's a function pointer. That's not to mention the fact that you cannot use a CPU function pointer on the GPU because they use different memory address spaces.
 
-So, you're passing a class object that "does something". That implies you're using a class method (a class function). The launcher you're passing your kernel to needs to know **which** function to call. While you could just agree on a common function name (e.g., `BillyBob()`) for all of your kernel class objects to use, a more convenient thing to do is to simply overload the parentheses, `()`, operator. The benefit of this is that when you use the parentheses operator on the class object, it **looks** just like a function call. A C++ class that overloads the parentheses operator is called a "[functor](https://www.geeksforgeeks.org/functors-in-cpp/)". An example of a functor that adds two arrays, `a` and `b`, and stores the result in `c` is below:
+So, you're passing a class object that "does something". That implies you're using a [class member function](https://www.tutorialspoint.com/cplusplus/cpp_class_member_functions.htm). The launcher you're passing your kernel to needs to know **which** function to call. While you could just agree on a common function name (e.g., `snuffaluffagus()`) for all of your kernel class objects to use, a more convenient thing to do is to simply overload the parentheses, `()`, operator. The benefit of this is that when you use the parentheses operator on the class object, it **looks** just like a function call. A C++ class that overloads the parentheses operator is called a "[functor](https://www.geeksforgeeks.org/functors-in-cpp/)". An example of a functor that adds two arrays, `a` and `b`, and stores the result in `c` is below:
 
 ```C++
 class AddKernel {
@@ -59,7 +59,7 @@ public:
 };
 ```
 
-For those less familiar with C++, the function with no return type that has the same name as the class is called the "constructor", and in this case, it just initializes the pointers so the `operator()` function can operate on them. Notice that the `operator()` function takes a single parameter: the thread ID; and the function does something specific to that thread ID. You would then pass an instance of this class to a launcher function that would run it with something like the following on the CPU in serial:
+For those less familiar with C++, the function with no return type that has the same name as the class is called the [constructor](https://www.geeksforgeeks.org/constructors-c/), and in this case, it initializes the pointers so the `operator()` function can operate on them. Notice that the `operator()` function takes a single parameter: the thread ID; and the function does something specific to that thread ID. You would then pass an instance of this class to a launcher function that would run it with something like the following on the CPU in serial:
 
 ```C++
 function launcher(int nThreads, AddKernel &kernel) {
@@ -72,7 +72,7 @@ function launcher(int nThreads, AddKernel &kernel) {
 Running this kernel on the GPU would look more like:
 
 ```C++
-__global__ void cudaKernel(ulong const nThreads, AddKernel kernel) {
+__global__ void cudaKernel(int nThreads, AddKernel kernel) {
   int i = blockIdx.x*blockDim.x + threadIdx.x;
   if (i < nThreads) {
     f( i );
@@ -96,13 +96,13 @@ As an example, the AddKernel functor you saw before could be expressed as the fo
 auto myKernel = [a,b,c] (int i) { c[i] = a[i] + b[i]; };
 ```
 
-The `auto` keyword, by the way, is just a convenience, where the compiler will assign the object type based on compile-time deduction. It the only way I know of to **store** a functor object, though often, people just declare the functor in place as a function parameter to the kernel launcher. 
+The `auto` keyword, by the way, is just a convenience, where the compiler will assign the object type based on compile-time deduction. It the only way I know of to store a lambda object to a variable, though often, people just declare the lambda in place as a function parameter to the kernel launcher. 
 
 Notice the Lambda is only **one** line of code instead of **twelve** for this simple case. It becomes more drastic the more variables you use in the capture clause. Lambdas are also nice because they allow you to keep the kernel's code within the context it was originally in, grabbing variables from that context and creating a functor on the fly. If you have five successive kernels (i.e., five separate loops) in a given function, they can all stay in that function together like they originally were. This often makes the code easier to read and follow.
 
 # C++ Templates
 
-To be honest, I'm not a fan of "meta"-templating because eventually the code becomes too hard to follow. But judicious use of templating can be quite nice. A C++ template allows the compiler to generate a function on the fly based on how it is called. The example launchers you saw above are not very useful because they only work with __one__ functor object type. We can change them to use templates to then work with __any__ kernel functor as follows:
+To be honest, I'm not a fan of "meta"-templating because eventually the code becomes too hard to follow. But judicious use of [templates](http://www.cplusplus.com/doc/oldtutorial/templates/) can be quite nice. A C++ template directs the compiler to generate a function on the fly based on how it is called. The example launchers you saw above are not very useful because they only work with __one__ functor object type. We can change them to use templates to then work with __any__ kernel functor as follows:
 
 ```C++
 template <class F> void parallel_for( int const nIter , F &f ) { 
@@ -184,51 +184,54 @@ inline void applyTendencies(realArr &state2, real const c0, realArr const &state
 }
 ```
 
-I like to leave the `for` loops commented to better describe what's going on in the kernel launch itself, since the syntax still seems kind of ugly to me. This code works both on the CPU and the GPU with a single source, and yes, it shamelessly copies the [Kokkos](https://github.com/kokkos/kokkos) syntax with the exception of the index unpacking for tightly nested loops.
+I like to leave the `for` loops commented to better describe what's going on in the kernel launch itself, since the syntax still seems kind of ugly to me. This code works both on the CPU and the GPU with a single source, and yes, it shamelessly copies the [Kokkos](https://github.com/kokkos/kokkos) syntax because it's a good syntax.
 
 ## Some Notes for Fortran Users
 
 Hopefully the code above gives a good example of what something written in Fortran directives would look like in a C++ kernel-based approach. It always begs the question, though: Why bother moving to C++? I've programmed quite a bit in both contexts, and here are my thoughts:
 
 1. The OpenACC and OpenMP runtimes often have a difficult time dealing with Fortran data structures that are even remotely modern (pointers, ISO C bindings, derived types with allocatables, etc.). In my experience, this is the second-buggiest part of directives-based approaches, second only to function call directives.
-2. In directives-based approaches, you're relying on the compiler to do everything for you when you want to move to a new hardware back-end (like Intel MIC or AMD GPUs), and this can take a lot of time for compiler developers to implement. When new architectures and programming models emerge, mature Fortran implementations lag behind C++ implementations by usually a year or two (sometimes significantly more than that, e.g., Nvidia GPGPUs and Fortran+OpenACC...).
-3. C++ compilers do a much better job of inlining function calls than Fortran compilers do. In Fortran, you often have to use the `!$acc routine(...)` clause for function calls. Not only does this tend to perform badly, but it's also in my experience the buggiest feature of OpenACC. To inline in Fortran, you need create a program "library" for those routines using compiler flags that are kind of cumbersome, and even still it doesn't always succeed.
+2. In directives-based approaches, you're relying on the compiler to do everything for you when you want to move to a new hardware back-end (like Intel MIC or AMD GPUs), and this can take a lot of time for compiler developers to implement. When new architectures and programming models emerge, mature Fortran implementations lag behind C++ implementations by usually a year or two (and sometimes significantly more than that).
+3. C++ compilers do a **much** better job of inlining function calls than Fortran compilers do. In Fortran, you often have to use the `!$acc routine(...)` clause for function calls, regardless of potential inlining. Not only does this tend to perform badly, but it's also in my experience the buggiest feature of OpenACC.
 4. In C++ and CUDA, you can use CUDA Managed Memory to shuffle data back and forth for you just by changing the allocation of your data buffer in your Array classes. In Fortran, you must rely on the compiler to do this for you under the hood, and thus far, only Nvidia's PGI compiler does this for you using `-ta=nvidia,managed`.
 5. C++, being used significantly more in mainstream industry than Fortran, naturally has much more mature compilers with fewer bugs than you find in Fortran compiler implementations. Fortran compilers just have fewer people working on them.
 6. C++ templating usually means you have to write **significantly** less code, and the compiler generates a lot of the code for you. In Fortran, for a generic function with multiple data types, you have to explicitly create a Fortran `interface` block that maps a generic function to multiple explicitly implemented functions based on multiple data types (which is really cumbersome).
-7. One (valid) criticism of C++ is the lack of a **native** multi-dimensional array class, but it's not that hard to create one yourself or borrow an already existing one made for GPU kernel launching (e.g., a [Kokkos View](https://github.com/kokkos/kokkos/wiki/View) or [YAKL's Array](https://github.com/mrnorman/YAKL/blob/master/Array.h)). Also, there's a particularly strong benefit to a C++ Array class. In C++, the metadata of your multi-dimensional array is tied to the **object itself** whereas in Fortran, you can easily override an array's metadata in a function's header, which is unsafe. This makes array bounds checking in Fortran subjective and error prone. In C++, you can add in your own array bounds checking in the Array class (turned on or off by a preprocessor macro), and the Array's metadata never changes in C++, making it safer and more reliable in the bounds checking. 
+7. One (valid) criticism of C++ is the lack of a **native** multi-dimensional array class, but it's not that hard to create one yourself or borrow an already existing one made for GPU kernel launching (e.g., a [Kokkos View](https://github.com/kokkos/kokkos/wiki/View) or [YAKL's Array](https://github.com/mrnorman/YAKL/blob/master/Array.h)). Also, there's a particularly strong benefit to a C++ Array class. In C++, the metadata of your multi-dimensional array is tied to the **object itself** whereas in Fortran, you can easily override an array's metadata in a routine's header, which is unsafe. This makes array bounds checking in Fortran subjective and error prone. In C++, you can add in your own array bounds checking in the Array class (turned on or off by a preprocessor macro), and the Array's metadata never changes in C++, making it safer and more reliable in the bounds checking.
 8. C++ has static analysis tools to catch bugs and undefined behavior, where as Fortran does not (to my knowledge).
 9. Fortran pointers are ... special.
-    1. They allow too much flexibility (mainly pointers into strided memory), and the compiler can't know ahead of time when they're strided and when they aren't. For this reason, they use some form of indirect addressing by default, and they perform quite badly compared to normal automatic or allocated Fortran arrays.
+    1. They allow too much flexibility (mainly pointers into strided memory), and the compiler can't know ahead of time when they're strided and when they aren't. For this reason, they use some form of indirect addressing by default, and they perform slower than automatic or allocated Fortran arrays.
     2. When you pass a Fortran pointer to a function, that function can accept it as a pointer, an array with implied bounds, or an array with specified bounds. In each of these cases, the compiler must choose what meta data to discard and how to discard it. I've seen some bugs in Fortran OpenACC implementations related to this being done wrongly.
-    3. Further, Fortran array metadata is handled entirely implicitly by the compiler (the user has no say over this), and the Fortran standard doesn't specify how it should be handled. In C++ Array classes, you determine and handle the metadata yourself and have control over it. Keeping track of this metadata properly has been a large source of problems in OpenACC runtime implementations in Fortran. In C++, it's handled by copy and move constructors you write yourself and always seems to work in my experience.
-    4. In Fortran, the pointer address is hidden from you unless you hack it out with `c_loc()`, meaning it's not _really_ a pointer. Because of this, pointers are always dereferenced by default in Fortran. So directives-based approaches have to do special things with regard to the pointer address versus pointer contents on the CPU and GPU, and it can get confusing. In C++, it's explicitly exposed and handled by you, so you at least know what's going on.
+    3. Further, Fortran array metadata is handled entirely implicitly by the compiler (the user has no say over this), and the Fortran standard doesn't specify how it should be handled. In C++ Array classes, you determine and handle the metadata yourself and have control over it. Keeping track of this metadata properly has been a large source of problems in OpenACC runtime implementations in Fortran. In C++, it's handled by [copy](https://www.geeksforgeeks.org/copy-constructor-in-cpp/) and [move](https://en.cppreference.com/w/cpp/language/move_constructor) constructors you write yourself and always seems to work in my experience.
+    4. In Fortran, the pointer address is hidden from you unless you hack it out with `c_loc()`, meaning it's not _really_ a pointer. Because of this, pointers are dereferenced by default in Fortran. So directives-based approaches have to do special things with regard to the pointer address versus pointer contents on the CPU and GPU, and it can get confusing. In C++, it's explicitly exposed and handled by you, so you at least know what's going on.
 
 # GPU Limitations and the Pains They Cause
 
-_From this point on, things are going to get a little more into the weeds. From a user's perspective, the most important thing to get from this section is that when running on the GPU, you cannot use just any class in your Lambda capture lists. You need to use an array / data class provided to you by the C++ library you're using (Kokkos, Raja, YAKL, etc.) unless you know what you're doing._
+_From this point on, things are going to get a little more into the weeds. From a user's perspective, the most important things to get from this section is that when running on the GPU, (1) you must capture by value in your lambdas (i.e., `[=] (int i) {...}`); and (2) because you must capture by value, you must use an array / data class provided to you by the C++ library you're using (Kokkos, Raja, YAKL, etc.) unless you know what you're doing (more on this in the next section)._
 
-Everything is fine when you're running on the CPU, but things get uglier when you try to run on the GPU. The primary reason is that you have two separate memory address spaces: (1) main memory and (2) GPU memory. Pointers in CPU memory are not valid on the GPU, and vice versa. So, if you create an object on the CPU and then try to use it on the GPU, you'll get an invalid memory address error. Because of this, we have to introduce something new that works on single and multiple memory address spaces. 
+Everything is fine when you're running on the CPU, but things get uglier when you try to run on the GPU. The primary reason is that you have two separate memory address spaces: (1) main system memory and (2) GPU memory. Pointers in CPU memory are not valid on the GPU, and vice versa. So, if you create an object on the CPU and then try to use it on the GPU, you'll get a segmentation fault or bus error. Because of this, we have to introduce something new that works on single and multiple memory address spaces.
 
 ## Shallow Copy Arrays
 
 This, to me, is the crux of getting things working in a generic kernel launching approach in C++. If you want things to work on the GPU, and you cannot address an object created on the CPU, then you need to **copy** the object to the GPU. To accommodate this, it's easiest to create your own Array class, preferably a multi-dimensional Array class since most science uses arrays with multiple dimensions. This Array class needs Array metadata that is stored in simple compile-time known arrays (not pointers). Only the Array class's __data__ should be a pointer that is allocated. If you want to use this Array on the GPU, allocate it with `cudaMalloc()`. If you want to use it on the CPU, use `malloc()`. If you want to use it on both without having to copy explicitly, use `cudaMallocManaged()`.
 
-When you pass any data class you use in your kernel functors to the GPU, you must do so by **value**, not by **reference**, again because you cannot use CPU pointers on the GPU. To do this properly, you usually have to explicitly override the class's default "move and copy constructors" to copy the class's metadata explicitly but simply move the data pointer itself (essentially sharing it between the original and the GPU copy). However, you must be careful to only allow the last used copy of the object to deallocate that data pointer. This can be done either by keeping track of a reference count shared by all objects (more complicated, but always works) or by keeping track of the original object's pointer (simpler, but sometimes fails).
+When you pass any data class you use in your kernel functors to the GPU, you must do so by **value**, not by **reference**, again because you cannot use CPU pointers on the GPU. To do this properly, you usually have to explicitly override the class's default [move and copy constructors](https://www.learncpp.com/cpp-tutorial/15-3-move-constructors-and-move-assignment/) to copy the class's metadata explicitly but simply move the data pointer itself (essentially sharing it between the original and the GPU copy). However, you must be careful to only allow the last used copy of the object to deallocate that data pointer. This can be done either by keeping track of a reference count shared by all objects (more complicated, but always works) or by keeping track of the original object's pointer (simpler, but sometimes fails).
 
-When you share the data pointer, this is considered a "shallow" copy because the full object isn't being replicated. If you want to do a so-called "deep" copy, which copies the data from one allocated buffer to another, you'll need to create an explicit routine for this rather than using the `=` operator or copy and move constructors.
+When you share the data pointer, this is considered a "shallow" copy because the full object isn't being replicated but only its metadata. If you want to do a so-called "deep" copy, which copies the data from one allocated buffer to another, you'll need to create an explicit routine for this rather than using the `=` operator or copy and move constructors (à la the Kokkos View API).
 
 ## Function Inlining
 
-If you call a function from a GPU kernel, unless the called function does a *lot* of work over most of the GPU's thread indices, it's not worth the performance hit. GPU function calls flush the register page and cache, requiring fetches from DRAM for all data inside the called function. In the case of relatively small function calls, you'll want to define that function upon definition rather than waiting so that the compiler can inline it for sake of performance.
+If you call a function from a GPU kernel, unless the called function does a **lot** of work over most of the GPU's thread indices, it's not worth the performance hit. GPU function calls flush the register page and cache, requiring fetches from DRAM for all data inside the called function. In the case of relatively small function calls, you'll want to define that function upon definition rather than waiting so that the compiler can inline it for sake of performance.
 
 ## Private Variables
 
-To define private variables that every thread on the GPU has a copy of, you must define an array with a size that is known at compile time because the GPU cannot handle variable length arrays on the stack. It must know the size of the stack frame for any GPU kernel at compile time. On the CPU, most compilers have extensions for putting Variable Length Arrays on the function's stack frame, but this will give a compile-time warning when using `nvcc`. 
+To define private variables that every thread on the GPU has a copy of, you must define an array with a size that is known at compile time because the GPU cannot handle variable length arrays on the stack. It must know the size of the stack frame for any GPU kernel at compile time. On the CPU, most compilers have extensions for putting Variable Length Arrays (VLAs) on the function's stack frame, but this will give a fatal compile-time error when using `nvcc`. If you have VLAs in your code, you have three options:
+1. Fix the array size as a compile time constant and keep the private variables.
+2. Fix a **maximum** private variable array length, and basically use partially filled arrays.
+3. Allocate a globally indexed array instead of private variables, and pass it to your kernel, having each thread index its piece of the global array.
 
 ## Class Data Members
 
-In C++, the whole point of a class is that the object has its own data to operate on, so it should be no surprise that you will often access your own class data in a GPU kernel. However, again, you cannot access your class's `this` pointer because it is pointing to CPU data. Therefore, when you're creating C++ Lambda kernels to pass to a launcher, you need to avoid using the `this` pointer. While in C++17, you're allowed to create Labmdas that capture the `*this` object by value, this can be very inefficient when you have a lot of data. The best thing to do in this case is to create a local reference in the class function containing the Lambda. An example of doing this with YAKL is below:
+In C++, the whole point of a class is that the object has its own data to operate on, so it should be no surprise that you will often access your own class data in a GPU kernel. However, again, you cannot access your class's [this](https://www.geeksforgeeks.org/this-pointer-in-c/) pointer because it is pointing to CPU memory. Therefore, when you're creating C++ Lambda kernels to pass to a launcher, you need to avoid using the `this` pointer. While in C++17, you're allowed to create Labmdas that capture the `*this` object by value, this isn't the most efficient approach. The best thing to do in this case is to create a local reference in the class function containing the Lambda. An example of doing this with YAKL is below:
 
 ```C++
 class Exchange {
@@ -254,8 +257,20 @@ class Exchange {
 };
 ```
 
-The lines starting with `auto` are the ones that create the local references that allow this code to work on the GPU. `YAKL_LAMBDA` is a macro that expands to `[=] __host__ __device__` just like the `KOKKOS_LAMBDA` does. The `nvcc` compiler uses this code to create an anonymous C++ functor whose `operator()` method has the `__host__ __device__` attribute, meaning it can be run on either the host or the device.
+The lines starting with `auto` are the ones that create the local references that allow this code to work on the GPU. `YAKL_LAMBDA` is a macro that expands to `[=] __host__ __device__` just like the `KOKKOS_LAMBDA` does. The `nvcc` compiler uses this code to create an anonymous C++ functor whose `operator()` member function has the `__host__ __device__` attribute, meaning it can be run on either the host or the device.
 
-## Nested Loops
+# Further Resources
 
-This is true whether you choose a kernel-based approach or a directives-based approach, but often it's not wise to try to assign different loops to different levels of parallelism on the GPU (i.e., within an SM versus among multiple SMs). In a directives-based approach, it's best to collapse the parallelism and let the compiler split it how it wants. For kernel-based approaches, it is the same. It's often best to give the launcher a single index and then split that index into multiple dimensions inside the kernel. An example of this is in the code above using YAKL's index unpacking utility. 
+A good place to look is the Kokkos and RAJA wikis:
+
+https://github.com/kokkos/kokkos/wiki
+
+https://raja.readthedocs.io/en/master
+
+AMD ROCm's HC language and Khronos's SYCLE also implement similar approaches:
+
+https://rocm-documentation.readthedocs.io/en/latest/Programming_Guides/Programming-Guides.html#hc-programming-guide
+
+https://www.khronos.org/files/sycl/sycl-121-reference-card.pdf
+
+

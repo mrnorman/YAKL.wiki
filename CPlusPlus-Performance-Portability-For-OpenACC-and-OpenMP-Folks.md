@@ -222,7 +222,7 @@ Hopefully the code above gives a good example of what something written in Fortr
 
 # GPU Limitations and the Pains They Cause
 
-_From this point on, things are going to get a little more into the weeds. From a user's perspective, the most important things to get from this section is that when running on the GPU, (1) you must capture by value in your lambdas (i.e., `[=] (int i) {...}`); and (2) because you must capture by value, you must use an array / data class provided to you by the C++ library you're using (Kokkos, Raja, YAKL, etc.) unless you know what you're doing (more on this in the next section)._
+_From this point on, things are going to get a little more into the weeds. From a user's perspective, the most important things to get from this section are that when running on the GPU, (1) you must capture by value in your lambdas (i.e., `[=] (int i) {...}`); and (2) because you must capture by value, you must use an array / data class provided to you by the C++ library you're using (Kokkos, Raja, YAKL, etc.) unless you know what you're doing (more on this in the next section)._
 
 Everything is fine when you're running on the CPU, but things get uglier when you try to run on the GPU. The primary reason is that you have two separate memory address spaces: (1) main system memory and (2) GPU memory. Pointers in CPU memory are not valid on the GPU, and vice versa. So, if you create an object on the CPU and then try to use it on the GPU, you'll get a segmentation fault or bus error. Because of this, we have to introduce something new that works on single and multiple memory address spaces.
 

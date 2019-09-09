@@ -1,7 +1,7 @@
 ### Table of Contents
 - [The Kernel Approach](#the-kernel-approach)
 - [How To Express a Kernel in C++](#how-to-express-a-kernel-in-c)
-- [C++ "Lambda"s](#c-lambda-s)
+- [C++ "Lambda"s](#user-content-c-lambdas)
 - [C++ Templates](#c-templates)
 - [From Loops To Kernels: An Example](#from-loops-to-kernels-an-example)
   * [Some Notes for Fortran Users](#some-notes-for-fortran-users)

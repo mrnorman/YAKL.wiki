@@ -1,20 +1,46 @@
-# The Kernel Approach
-
 Performance portability is a bit of a unicorn in the real world. We all want something that works optimally on all architectures with a single source, but in the real world, we have to make compromises. The goal should be to find the route with the fewest limitations and the most flexibility. When it comes to portability, the "kernel" model has a lot of advantages. This is the model used in Nvidia's CUDA language, for instance.
+
+# The Kernel Approach
 
 The gist of the kernel approach is to give the following information:
 1. A kernel that performs the work of a single thread
 2. The number of threads to run
 
-You basically just say, "Here's what I want to do for a given thread, and here's how many threads I have." With this information, a compiler and / or library can then launch those threads in whatever manner it wants. If you're on the CPU, you can wrap the kernel in a simple `for` loop. If you're on the GPU you can launch it as a GPU kernel, splitting the parallelism both within and between the GPU's vector units. If you're on the Intel MIC, you can tile the parallelism for caching and perhaps use a `#pragma ivdep` clause just outside the innermost loop to tell the compiler to Ignore Vector DEPendencies and hopefully land the code on the vector units.
+You basically just say, "Here's what I want to do for a given thread, and here's how many threads I have." With this information, a compiler and / or library can then launch those threads in whatever manner it wants. If you're on the CPU, you can wrap the kernel in a simple `for` loop. If you're on the GPU you can launch it as a GPU kernel, splitting the parallelism both within and between the GPU's vector units. If you're on the Intel MIC, you can tile the parallelism for appropriate caching.
 
-As far as I can tell, this is the most portable approach we currently have for **general** computations. You can, of course, use tuned libraries like cuBLAS and cuFFT for specific computations and create Domain Specific Languages for slightly less specific cases. But the kernel approach allows you to define the "kernel" however you want for truly generic computations.
+As far as I can tell, the kernel approach is the most portable avenue we currently have for **general** computations. You can, of course, use tuned libraries like cuBLAS and cuFFT for specific computations and create Domain Specific Languages for slightly less specific cases. But the kernel approach allows you to define the "kernel" however you want for truly generic computations.
 
-A well-coded directives-based approach like OpenACC or OpenMP offload will do this anyway, but the kernel is code inside a set of tightly nested loops, and the number of threads for the kernel are the product of the loop dimensions. In the C++ kernel-based approach, though, you can explicitly launch the kernel code on different backends **yourself** rather than having to rely on the compiler to do the right thing or waiting on them to implement the specific backend you want and how you want it. Also, compared to Fortran compilers, C++ compilers do a much better job of function inlining, making it easier to write modular code that still performs well and perform many nested function calls inside a kernel. 
+A well-coded directives-based approach like OpenACC or OpenMP offload will do this anyway. The kernel code is simply the code inside a set of loops, and the number of threads for the kernel is the product of the loop dimensions. Consider the codes below, for instance
+
+```FORTRAN
+! These loops will create nx*ny*nz threads
+!$acc parallel loop collapse(3)
+do k= 1 , nz
+  do j = 1 , ny
+    do i = 1 , nx
+      c(i,j,k) = a(i,j,k) + b(i,j,k)  ! This is the kernel code
+    enddo
+  enddo
+enddo
+```
+
+```C++
+// These loops will create nx*ny*nz threads
+#pragma acc parallel loop collapse(3)
+for (int k=0; k<nz; k++) {
+  for (int j=0; j<ny; j++) {
+    for (int i=0; i<nx; i++) {
+      c[k][j][i] = a[k][j][i] + b[k][j][i]  // This is the kernel code
+    }
+  }
+}
+```
+
+In the C++ kernel-based approach, though, you can explicitly launch the kernel code on different backends **yourself** rather than having to rely on the compiler to do the right thing or waiting on them to implement the specific backend you want and how you want it. Compiler development is usually substantially slower because they have to be more general than a project's development needs to be.
 
 # How To Express a Kernel in C++
 
-To launch a kernel in the context of its expressed parallelism in multiple ways, you must be able to **pass** the kernel as a function parameter. In C++, this means it needs to be a class object. It's true that you can pass functions as pointers in C and C++, but that's an unsafe and probably less performant approach. There is no checking whatsoever for parameters of function pointers, and usually a C++ compiler can inline the kernel's function when it's a class object, but never when it's a function pointer. That's not to mention the fact that you cannot use a CPU function pointer on the GPU because they use different memory address spaces.
+To launch a kernel on multiple possible backends, you must be able to **pass** the kernel code as a function parameter. In C++, this essentially means it needs to be a [class object](http://www.cplusplus.com/doc/tutorial/classes/), which is basically just a C struct with functions and inheritance. It's true that you can pass functions as pointers in C and C++, but that's an unsafe and probably less performant approach. There is no checking whatsoever for parameters of function pointers, and usually a C++ compiler can inline the kernel's function when it's a class object, but never when it's a function pointer. That's not to mention the fact that you cannot use a CPU function pointer on the GPU because they use different memory address spaces.
 
 So, you're passing a class object that "does something". That implies you're using a class method (a class function). The launcher you're passing your kernel to needs to know **which** function to call. While you could just agree on a common function name (e.g., `BillyBob()`) for all of your kernel class objects to use, a more convenient thing to do is to simply overload the parentheses, `()`, operator. The benefit of this is that when you use the parentheses operator on the class object, it **looks** just like a function call. A C++ class that overloads the parentheses operator is called a "[functor](https://www.geeksforgeeks.org/functors-in-cpp/)". An example of a functor that adds two arrays, `a` and `b`, and stores the result in `c` is below:
 

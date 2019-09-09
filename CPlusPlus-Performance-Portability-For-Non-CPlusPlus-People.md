@@ -277,14 +277,12 @@ The lines starting with `auto` are the ones that create the local references tha
 
 A good place to look is the Kokkos and RAJA wikis:
 
-https://github.com/kokkos/kokkos/wiki
-
-https://raja.readthedocs.io/en/master
+* https://github.com/kokkos/kokkos/wiki
+* https://raja.readthedocs.io/en/master
 
 AMD ROCm's HC language and Khronos's SYCLE also implement similar approaches:
 
-https://rocm-documentation.readthedocs.io/en/latest/Programming_Guides/Programming-Guides.html#hc-programming-guide
-
-https://www.khronos.org/files/sycl/sycl-121-reference-card.pdf
+* https://rocm-documentation.readthedocs.io/en/latest/Programming_Guides/Programming-Guides.html#hc-programming-guide
+* https://www.khronos.org/files/sycl/sycl-121-reference-card.pdf
 
 

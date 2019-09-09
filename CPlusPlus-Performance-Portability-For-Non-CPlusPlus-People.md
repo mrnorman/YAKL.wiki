@@ -1,9 +1,9 @@
 ### Table of Contents
 - [The Kernel Approach](#the-kernel-approach)
-- [How To Express a Kernel in C++](#how-to-express-a-kernel-in-c--)
-- [C++ "Lambda"s](#c----lambda-s)
-- [C++ Templates](#c---templates)
-- [From Loops To Kernels: An Example](#from-loops-to-kernels--an-example)
+- [How To Express a Kernel in C++](#how-to-express-a-kernel-in-c)
+- [C++ "Lambda"s](#c-lambda-s)
+- [C++ Templates](#c-templates)
+- [From Loops To Kernels: An Example](#from-loops-to-kernels-an-example)
   * [Some Notes for Fortran Users](#some-notes-for-fortran-users)
 - [GPU Limitations and the Pains They Cause](#gpu-limitations-and-the-pains-they-cause)
   * [Shallow Copy Arrays](#shallow-copy-arrays)

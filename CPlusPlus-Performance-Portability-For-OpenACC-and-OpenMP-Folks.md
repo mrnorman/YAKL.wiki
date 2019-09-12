@@ -118,7 +118,7 @@ Notice the Lambda is only **one** line of code instead of **twelve** for this si
 
 # C++ Templates
 
-A C++ [template](http://www.cplusplus.com/doc/oldtutorial/templates/) directs the compiler to generate a function on the fly based on how it is called. Note that this can make your code very hard to follow if you use many layers of templates (the same can be said of class [inheritance](https://www.geeksforgeeks.org/inheritance-in-c/)), so be judicious in how you use them. The example launchers you saw above are not very useful because they only work with __one__ functor object type. We can change them to use templates to then work with __any__ kernel functor as follows:
+A C++ [template](http://www.cplusplus.com/doc/oldtutorial/templates/) directs the compiler to generate a function on the fly based on how it is called. Note that templates can make your code hard to follow if you aren't careful (the same can be said of class [inheritance](https://www.geeksforgeeks.org/inheritance-in-c/)), so be judicious in how you use them. The example launchers you saw above are not very useful because they only work with __one__ functor object type. We can change them to use templates to then work with __any__ kernel functor as follows:
 
 ```C++
 template <class F> void parallel_for( int const nIter , F &f ) { 

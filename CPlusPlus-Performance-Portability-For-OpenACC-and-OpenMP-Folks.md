@@ -104,7 +104,7 @@ The point is that we can take this kernel in the form of a functor and run it on
 
 # C++ "Lambda"s
 
-When your functor uses a lot of variables, it can be a real pain to have to explicitly create functors for every single kernel, declaring and initializing those variables in each functor, and having to explicitly create functor objects. That's a **lot** of wasted code. Enter the C++ "[Lambda](https://en.cppreference.com/w/cpp/language/lambda)." A Lambda is a convenient way to create a functor without all of the tedium. I've heard it called "syntactic sugar" for creating functors that are only used once or have a small body of code. The real benefit of a Lambda is the "capture" clause (e.g., `[var1,var2,&var3]`), which automatically defines and initializes variables from the surrounding context in the functor for you. All Lambdas are "anonymous" functors because the classes are never named since they're only used once. It would be nice if you could name a Lambda in C++ so when you profile the code, the function name is sensible. _A note of warning, Lambda function names in the symbol table tend to be pretty unwieldy._
+When your functor uses a lot of variables, it can be a real pain to have to explicitly create functors for every single kernel, declaring and initializing those variables in each functor, and having to explicitly create functor objects. That's a **lot** of wasted code. Enter the C++ "[Lambda](https://en.cppreference.com/w/cpp/language/lambda)." A Lambda is a convenient way to create a functor without all of the tedium. The main convenience of a Lambda is the "capture" clause (e.g., `[var1,var2,&var3]`), which automatically defines and initializes variables from the surrounding context in the functor for you. _A note of warning, Lambda function names in the symbol table tend to be pretty unwieldy._
 
 As an example, the AddKernel functor you saw before could be expressed as the following as a Lambda:
 
@@ -118,7 +118,7 @@ Notice the Lambda is only **one** line of code instead of **twelve** for this si
 
 # C++ Templates
 
-To be honest, I'm not a fan of "meta"-templating because eventually the code becomes too hard to follow. But judicious use of [templates](http://www.cplusplus.com/doc/oldtutorial/templates/) can be quite nice. A C++ template directs the compiler to generate a function on the fly based on how it is called. The example launchers you saw above are not very useful because they only work with __one__ functor object type. We can change them to use templates to then work with __any__ kernel functor as follows:
+A C++ [template](http://www.cplusplus.com/doc/oldtutorial/templates/) directs the compiler to generate a function on the fly based on how it is called. Note that this can make your code very hard to follow if you use many layers of templates (the same can be said of class [inheritance](https://www.geeksforgeeks.org/inheritance-in-c/)), so be judicious in how you use them. The example launchers you saw above are not very useful because they only work with __one__ functor object type. We can change them to use templates to then work with __any__ kernel functor as follows:
 
 ```C++
 template <class F> void parallel_for( int const nIter , F &f ) { 

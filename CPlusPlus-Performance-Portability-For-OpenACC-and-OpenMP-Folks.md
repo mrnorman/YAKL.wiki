@@ -141,7 +141,7 @@ template <class F> void parallel_for(int nThreads, F &f) {
 
 ```C++
 template <class F> __global__ void hipKernel(int nThreads, F f) {
-  int i = blockIdx.x*blockDim.x + threadIdx.x;
+  int i = hipBlockIdx_x*hipBlockDim_x + hipThreadIdx_x;
   if (i < nThreads) { f( i ); }
 }
 int const vectorSize = 128;

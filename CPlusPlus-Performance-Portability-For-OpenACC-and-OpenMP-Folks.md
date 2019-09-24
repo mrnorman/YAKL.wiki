@@ -91,11 +91,11 @@ Running this kernel on the GPU would look more like:
 __global__ void cudaKernel(int nThreads, AddKernel kernel) {
   int i = blockIdx.x*blockDim.x + threadIdx.x;
   if (i < nThreads) {
-    f( i );
+    kernel( i );
   }
 }
 int const vectorSize = 128;
-function launcher(int nThreads, AddKernel &kernel) {
+void parallel_for(int nThreads, AddKernel &kernel) {
   cudaKernel <<< (nIter-1)/vectorSize+1 , vectorSize >>> ( nThreads , kernel );
 }
 ```
@@ -125,6 +125,17 @@ template <class F> void parallel_for( int const nIter , F &f ) {
   for (int i=0; i<nIter; i++) {
     f(i);
   }
+}
+```
+
+```C++
+template <class F> __global__ void cudaKernel(int nThreads, F f) {
+  int i = blockIdx.x*blockDim.x + threadIdx.x;
+  if (i < nThreads) { f( i ); }
+}
+int const vectorSize = 128;
+template <class F> void parallel_for(int nThreads, F &f) {
+  cudaKernel <<< (nIter-1)/vectorSize+1 , vectorSize >>> ( nThreads , f);
 }
 ```
 

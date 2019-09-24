@@ -139,6 +139,18 @@ template <class F> void parallel_for(int nThreads, F &f) {
 }
 ```
 
+```C++
+template <class F> __global__ void hipKernel(int nThreads, F f) {
+  int i = blockIdx.x*blockDim.x + threadIdx.x;
+  if (i < nThreads) { f( i ); }
+}
+int const vectorSize = 128;
+template<class F> void parallel_for_hip( int const nIter , F const &f ) {
+  hipLaunchKernelGGL( hipKernel , dim3((nIter-1)/vectorSize+1) , dim3(vectorSize),
+                      (std::uint32_t) 0 , (hipStream_t) 0 , nThreads , f );
+}
+```
+
 When you call parallel_for with the AddKernel functor, the compiler will generate a version of this function with that object type. When you next call it with another functor (say from a Lambda), the compiler will generate yet another version of this launcher function. It's a convenience that allows you to write the launcher code only once for any kernel.
 
 # From Loops To Kernels: An Example

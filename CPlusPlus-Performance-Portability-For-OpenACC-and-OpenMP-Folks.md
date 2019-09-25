@@ -121,7 +121,7 @@ Notice the Lambda is only **one** line of code instead of **twelve** for this si
 A C++ [template](http://www.cplusplus.com/doc/oldtutorial/templates/) directs the compiler to generate a function on the fly based on how it is called. Note that templates can make your code hard to follow if you aren't careful (the same can be said of class [inheritance](https://www.geeksforgeeks.org/inheritance-in-c/)), so be judicious in how you use them. The example launchers you saw above are not very useful because they only work with __one__ functor object type. We can change them to use templates to then work with __any__ kernel functor as follows:
 
 ```C++
-template <class F> void parallel_for( int const nIter , F &f ) { 
+template <class F> void parallel_for( int const nThreads, F &f ) { 
   for (int i=0; i<nIter; i++) {
     f(i);
   }
@@ -145,7 +145,7 @@ template <class F> __global__ void hipKernel(int nThreads, F f) {
   if (i < nThreads) { f( i ); }
 }
 int const vectorSize = 128;
-template<class F> void parallel_for_hip( int const nIter , F const &f ) {
+template<class F> void parallel_for( int const nThreads, F const &f ) {
   hipLaunchKernelGGL( hipKernel , dim3((nIter-1)/vectorSize+1) , dim3(vectorSize),
                       (std::uint32_t) 0 , (hipStream_t) 0 , nThreads , f );
 }
@@ -237,7 +237,7 @@ Hopefully the code above gives a good example of what something written in Fortr
 6. C++ templating usually means you have to write **significantly** less code, and the compiler generates a lot of the code for you. In Fortran, for a generic function with multiple data types, you have to explicitly create a Fortran `interface` block that maps a generic function to multiple explicitly implemented functions based on multiple data types (which is really cumbersome).
 7. One (valid) criticism of C++ is the lack of a **native** multi-dimensional array class, but it's not that hard to create one yourself or borrow an already existing one made for GPU kernel launching (e.g., a [Kokkos View](https://github.com/kokkos/kokkos/wiki/View) or [YAKL's Array](https://github.com/mrnorman/YAKL/blob/master/Array.h)). Also, there's a particularly strong benefit to a C++ Array class. In C++, the metadata of your multi-dimensional array is tied to the **object itself** whereas in Fortran, you can easily override an array's metadata in a routine's header, which is unsafe. This makes array bounds checking in Fortran subjective and error prone. In C++, you can add in your own array bounds checking in the Array class (turned on or off by a preprocessor macro), and the Array's metadata never changes in C++, making it safer and more reliable in the bounds checking.
 8. C++ has static analysis tools to catch bugs and undefined behavior, where as Fortran does not (to my knowledge).
-9. Fortran compilers have a very hard time optimizing when pointers are used, and their metadata is often handled incorrectly by OpenACC and OpenMP runtimes in data clauses.
+9. Fortran pointer metadata is often handled incorrectly by OpenACC and OpenMP runtimes in data clauses.
 
 # GPU Limitations and Their Effects on C++ Portability
 

@@ -1,3 +1,5 @@
+This is an evolving, incomplete, and probably pretty imperfect document, but it's hopefully a start to the conversation about readability for codes written in C++ portability frameworks for more traditional domain science code developers.
+
 # What does readability mean for scientific codes?
 
 C++ performance portable codes ([Kokkos](https://github.com/kokkos/kokkos), [RAJA](https://github.com/LLNL/RAJA), [SYCL](https://www.khronos.org/sycl), [HC](https://rocm-documentation.readthedocs.io/en/latest/Programming_Guides/Programming-Guides.html#hc-programming-guide)) have a reputation for being "unreadable." In some cases, this reputation is justifiable, but I think there is a lot of sociology wrapped up in this statement. I also think that C++ portable codes **can** be written in a way that is easily read by traditional scientific code developers. A seasoned C++ programmer (which I certainly am not) will probably look at some of these codes and say they are trivially readable. Then again, C++ seems to have at least three main flavors:

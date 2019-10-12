@@ -2,9 +2,9 @@
 
 C++ performance portable codes ([Kokkos](https://github.com/kokkos/kokkos), [RAJA](https://github.com/LLNL/RAJA), [SYCL](https://www.khronos.org/sycl), [HC](https://rocm-documentation.readthedocs.io/en/latest/Programming_Guides/Programming-Guides.html#hc-programming-guide)) have a reputation for being "unreadable." In some cases, this reputation is justifiable, but I think there is a lot of sociology wrapped up in this statement. I also think that C++ portable codes **can** be written in a way that is easily read by traditional scientific code developers. A seasoned C++ programmer (which I certainly am not) will probably look at some of these codes and say they are trivially readable. Then again, C++ seems to have at least three main flavors:
 
-1. C with ampersands, basic type templating, and non-inheriting classes
-2. Complex inheritance
-3. Complex templates
+1. C with ampersands, basic templates, non-inheriting classes, and easy-to-use multi-dimensional array classes
+2. Category 1 plus complex inheritance
+3. Category 1 plus complex templates
 
 Readability constraints only apply to code that is actively being developed by scientists. In some cases, projects can abstract these constructs away from the users. In many cases, though, the code cannot be easily abstracted away in a library because it is highly custom to the process being modeled. I'm talking about code that scientific developers have to be able to develop, read, and modify directly.
 
@@ -13,19 +13,25 @@ While readability is not an objective metric, for many science and engineering c
 1. I need to be able to **find** the code easily
 2. I need to be able to recognize a **loop body** when I see one
 3. I need to know what the **effective looping** is doing
-4. I need to have recognizable data structures
+4. I need to have recognizable data structures (e.g. MD arrays)
 
 # Everyone Needs Training
 
-There's a natural tendency for each camp to point the finger at another and say, "they need training." A C++ metaprogramming expert will probably say, "scientists just need to study C++ and become more modern." Scientists will, in turn, say, "No, you need to write more readable code." As with most things, I think it makes most sense for the two to meet in the middle. C++ experts need to better understand what a domain scientists considers readable. Domain scientists need to take a few steps to understanding how to map what they're used to seeing onto a new context. It might be a difficult task, but it's not impossible.
+There's a natural tendency for each camp to point the finger at another and say, "they need training." A C++ metaprogramming expert will probably say, "scientists just need to study C++ and become more modern." Scientists will, in turn, say, "No, you need to write more readable code." I think it makes most sense for the two to meet in the middle. C++ experts need to better understand what a domain scientists considers readable. Domain scientists need to take a few steps to understanding how to map what they're used to seeing onto a new context. It might be a difficult task, but I don't think it's impossible.
 
-For instance, C++ portability approaches tend to look like CUDA in the sense that they expose the code as a kernel that operates on a single thread. Domain scientists will find this confusing until we show them that it's actually identical to the code you find inside a set of loop nests. The goal for domain scientists is to take what they find confusing and express it in terms they're familiar with. The goal for C++ experts is to help them frame their code in simpler expressions that come closer to what a domain scientist is used to seeing.
+For instance, C++ portability approaches tend to look like CUDA in the sense that they expose the code as a kernel that operates on a single thread. Domain scientists will find this confusing until we show them that it's actually identical to the code you find inside a set of loop nests. The goal is to take what domain scientists consider confusing and express it in terms they're familiar with. The goal is also to help C++ experts frame their code in simpler expressions that come closer to what a domain scientist is used to seeing.
+
+Domain scientists aren't unintelligent, it's OK to expect them to go through a limited amount of training to bring them from where they are to a place where they can actively work in a C++ portability framework. At the same time, their degrees are **not** in computer science, and it's inappropriate to expect them to understand complex topics in C++.
+
+Ultimately, I think the burden is probably larger on C++ expert developers to write code that is understandable to non-experts. But regardless, the paradigm where domain scientists write something they understand but performs abysmally and C++ and performance experts then turn that code into something very few can read is unsustainable. Both are going to have to create a common workspace that takes compromises on both parts.
+
+There is also an issue of performance having conflicting constraints with readability. While there are some compromises to be had, in my opinion, it's best to err on the side of readability at the cost of performance unless the degradation is particularly egregious. Readable code is productive code and is much less likely to lead to unintended bugs.
 
 # Some simple steps for C++ experts writing domain science code
 
 ## Only use iterators when absolutely necessary
 
-C++ iterators are powerful, but they are rarely necessary in most scientific codes. Typically, we don't loop in arbitrarily complex ways, and `for` loops are easier to understand. 
+C++ iterators are powerful, but they are rarely necessary in most scientific codes. Typically, we don't loop in arbitrarily complex ways, and `for` loops are easier to understand for domain scientists.
 
 ## Hide templates when possible
 
@@ -35,23 +41,21 @@ Template syntax gets pretty ugly to a domain scientist. When it's nested, it get
 typedef Kokkos::View<real***,Kokkos::LayoutRight,Kokkos::Device<Kokkos::Cuda,Kokkos::CudaUVMSpace>> real3d;
 ```
 
-First off, if github had to add a horizontal scrollbar to that `typedef`, then it's just too much. Let's shield that from the user.
-
 Using this `typedef`, the user only sees `real3d` in the code to represent a 3-dimensional array. Nasty templated types can be shielded through the `auto` keyword as well when functions are returning them. We can also shield some of this from users through simple function and class wrappers. The template decisions, being made at compile-time anyway, can be hidden by a single-level abstraction that developers can easily find if they want to or ignore if they don't want to know about it.
 
 ## Limit abstraction as much as possible
 
-Abstraction can reduce redundant code and significantly improve flexibility, but when taken past a single level of abstraction, it quickly makes the code you want to find hard to find. I've looked at C++ codes where I've had to duck through as many as 7 or 8 levels of abstraction either through wrappers, templates, or inheritance to find what I want to file, floating through several different files in the code. I've had times when I literally could not find the code unless I knew what some of the code was ahead of time and did a project-wide `grep`. This practice is clearly unacceptable for domain scientists and code readability. Whenever possible, indirection should be kept to a single level at most. 
+Abstraction can reduce redundant code and significantly improve flexibility, but when taken past a single level of abstraction, it quickly makes the code you want to find hard to find. I've looked at C++ codes where I've had to duck through as many as 7 or 8 levels of abstraction either through wrappers, templates, or inheritance to find what I want to find, floating through several different files in the code. I've had times when I literally could not find the code unless I knew what some of the code was ahead of time and did a project-wide `grep`. This practice is clearly unacceptable for domain scientists and code readability. Whenever possible, indirection should be kept to a single level at most. 
 
 ## Keep loops together when possible
 
 Typical domain science codes have loops that appear together inside functions. There is a habit in many C++ codes to over-modularize the code, making every infinitesimal operation its own function. This habit is formed to reduce redundant code, but this is not what domain scientists are used to. Modularization should be a compromise, not a hard and fast rule. If you end up with 50 lines of redundant code, I don't think that's always a bad idea.
 
-There is a conflict between maintainability and readability. Ideally, if you make a small change in an algorithm, you should only have to make it once. Modularity affords you that option. However, if successive loops are more together inside functions and make the code more readable, yet you have to make that minor change 5 times, I think that's a good compromise. It's not easy to determine what the optimal place is for this, but I think it's safe to say that neither completely fine-grained modular codes and completely redundant codes are optimal.
+There is a conflict between maintainability and readability. Ideally, if you make a small change in an algorithm, you should only have to make it once. Modularity affords you that option. However, if successive loops are clearer when cast together inside a function, making the code more readable to a scientist, yet you have to make that minor algorithmic change 5 times, I think that's a acceptable compromise. It's not easy to determine what the optimal place is for this, but I think it's safe to say that neither completely fine-grained modular codes nor completely redundant codes are optimal.
 
 ## Use Lambdas whenever possible
 
-Continuing the theme of the previous point, I think readable code needs to use C++ Lambdas because it's the only mechanism in C++ to allow the code to be given in-place. The alternative is to create a separate functor manually outside the current function, meaning the code is no loner in-line. 
+Continuing the theme of the previous point, I think readable code needs to use C++ Lambdas to express kernels. The alternative is to create a separate functor manually outside the current function, meaning the code is no loner in-line, and you have to go searching for it.
 
 ## Make the looping as clear as possible
 
@@ -63,7 +67,7 @@ void computeTend_X(real3d &flux, real3d &tend, Domain &dom) {
   // for (int l=0; l<numState; l++) {
   //   for (int j=0; j<dom.ny; j++) {
   //     for (int i=0; i<dom.nx; i++) {
-  Kokkos::parallel_for( numState*dom.ny*dom.nx , KOKKOS_LAMBDA (int iGlob) {
+  Kokkos::parallel_for( (numState)*(dom.ny)*(dom.nx) , KOKKOS_LAMBDA (int iGlob) {
     int i, j, l;
     unpackIndices(iGlob,numState,dom.ny,dom.nx,l,j,i);
     // LOOP BODY BEGINS HERE
@@ -72,10 +76,25 @@ void computeTend_X(real3d &flux, real3d &tend, Domain &dom) {
 }
 ```
 
-This could also be done using Kokkos's `MDRange` policy for tightly nested loops, but I found it easier to unpack the indices myself with a utility function. Regardless, it's very obvious to a domain scientist in this case where the loop body begins and what the equivalent `for` loops are.
+It's very obvious to a domain scientist in this case where the loop body begins, what the equivalent `for` loops are, and what they can safely ignore. Also, if they need to change the loops, it's not that hard to parse out what to change to make that happen. Suppose they wanted to loop to `dom.nx+1`, for instance. They can pretty easily change the code to:
+
+
+```C++
+// Compute x-direction tendencies as the flux divergence plus the source term
+void computeTend_X(real3d &flux, real3d &tend, Domain &dom) {
+  // for (int l=0; l<numState; l++) {
+  //   for (int j=0; j<dom.ny; j++) {
+  //     for (int i=0; i<dom.nx+1; i++) {
+  Kokkos::parallel_for( numState*dom.ny*(dom.nx+1) , KOKKOS_LAMBDA (int iGlob) {
+    int i, j, l;
+    unpackIndices(iGlob,numState,dom.ny,dom.nx+1,l,j,i);
+    // LOOP BODY BEGINS HERE
+    tend(l,j,i) = - ( flux(l,j,i+1) - flux(l,j,i) ) / dom.dx + src(l,j,i);
+  });
+}
+```
 
 ## Keep [SFINAE](https://en.cppreference.com/w/cpp/language/sfinae) stuff far away from scientific developers
 
-Substitution Failure Is Not An Error [SFINAE](https://en.cppreference.com/w/cpp/language/sfinae) is a pretty wild concept domain scientists and should be hidden from any code you plan on them touching. I still don't know what's going on with `enable_if` and related capabilities. I only know generally what to do for the result I want (e.g., https://xkcd.com/1597) 
-
+Substitution Failure Is Not An Error [SFINAE](https://en.cppreference.com/w/cpp/language/sfinae) is a pretty wild concept domain scientists and should be hidden from any code you plan on them touching. I still don't know what's going on with `enable_if` and related capabilities. I only know generally what to do for the result I want (e.g., https://xkcd.com/1597). I'm sure there are a lot of other concepts similar to this as well, but not being a C++ expert myself, I leave those to the experts to deduce for themselves. Regardless, some of these concepts are really bizarre to non-C++ experts.
 

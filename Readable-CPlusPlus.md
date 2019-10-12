@@ -29,7 +29,7 @@ There is also an issue of performance having conflicting constraints with readab
 
 # Some simple steps for C++ experts writing domain science code
 
-## Only use iterators when absolutely necessary
+## Only use iterators when necessary
 
 C++ iterators are powerful, but they are rarely necessary in most scientific codes. Typically, we don't loop in arbitrarily complex ways, and `for` loops are easier to understand for domain scientists.
 

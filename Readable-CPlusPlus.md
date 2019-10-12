@@ -2,7 +2,7 @@
 
 C++ performance portable codes ([Kokkos](https://github.com/kokkos/kokkos), [RAJA](https://github.com/LLNL/RAJA), [SYCL](https://www.khronos.org/sycl), [HC](https://rocm-documentation.readthedocs.io/en/latest/Programming_Guides/Programming-Guides.html#hc-programming-guide)) have a reputation for being "unreadable." In some cases, this reputation is justifiable, but I think there is a lot of sociology wrapped up in this statement. I also think that C++ portable codes **can** be written in a way that is easily read by traditional scientific code developers. A seasoned C++ programmer (which I certainly am not) will probably look at some of these codes and say they are trivially readable. Then again, C++ seems to have at least three main flavors:
 
-1. C with ampersands (instead of the god-forsaken asterisks everywhere), basic templates, non-inheriting classes, and easy-to-use multi-dimensional array classes
+1. C with ampersands (instead of the god-forsaken asterisks everywhere), basic templates, non-inheriting classes, and an easy-to-use multi-dimensional array class
 2. Category 1 plus complex inheritance
 3. Category 1 plus complex templates
 

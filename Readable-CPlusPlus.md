@@ -53,7 +53,7 @@ Typical domain science codes have loops that appear together inside functions. T
 
 There is a conflict between maintainability and readability. Ideally, if you make a small change in an algorithm, you should only have to make it once. Modularity affords you that option. However, if successive loops are clearer when cast together inside a function, making the code more readable to a scientist, yet you have to make that minor algorithmic change 5 times, I think that's a acceptable compromise. It's not easy to determine what the optimal place is for this, but I think it's safe to say that neither completely fine-grained modular codes nor completely redundant codes are optimal.
 
-## Use Lambdas whenever possible
+## Use Lambdas
 
 Continuing the theme of the previous point, I think readable code needs to use C++ Lambdas to express kernels. The alternative is to create a separate functor manually outside the current function, meaning the code is no loner in-line, and you have to go searching for it.
 
@@ -94,7 +94,7 @@ void computeTend_X(real3d &flux, real3d &tend, Domain &dom) {
 }
 ```
 
-## Keep [SFINAE](https://en.cppreference.com/w/cpp/language/sfinae) stuff far away from scientific developers
+## Keep [SFINAE](https://en.cppreference.com/w/cpp/language/sfinae) and other complex concepts away from scientific developers
 
 Substitution Failure Is Not An Error [SFINAE](https://en.cppreference.com/w/cpp/language/sfinae) is a pretty wild concept domain scientists and should be hidden from any code you plan on them touching. I still don't know what's going on with `enable_if` and related capabilities. I only know generally what to do for the result I want (e.g., https://xkcd.com/1597). I'm sure there are a lot of other concepts similar to this as well, but not being a C++ expert myself, I leave those to the experts to deduce for themselves. Regardless, some of these concepts are really bizarre to non-C++ experts.
 

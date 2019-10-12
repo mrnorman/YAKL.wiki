@@ -1,12 +1,12 @@
 This is an evolving, incomplete, and probably pretty flawed document, but it's hopefully a start to the conversation about readability for codes written in C++ portability frameworks for more traditional domain science code developers.
 
-![](https://imgs.xkcd.com/comics/pointers.png)
+<img src="https://imgs.xkcd.com/comics/pointers.png">
 
 https://xkcd.com/138/
 
 I fear this is likely how C++ and performance experts come across to domain scientist developers. To be fair, this might be how some C++ and performance experts view domain scientists:
 
-![](https://imgs.xkcd.com/comics/code_quality_2x.png)
+<img src="https://imgs.xkcd.com/comics/code_quality_2x.png">
 
 https://xkcd.com/1513/
 
@@ -123,6 +123,10 @@ I'm sure there are a lot of other concepts similar to this as well, but not bein
 ## Comment motivations for non-obvious design decisions
 
 If you do something for which the motivations are not obvious, it's important to comment why you're doing that so someone doesn't come after you and undo your work because they didn't know why you did it. As a simplistic example, suppose you use a Kokkos `View` with a memory layout that can potentially have padding or unexpected ordering, but you want to work with a library that doesn't expect this. You'll probably have to `deep_copy` the data to a `View` with a more controlled memory layout to interface with the library. But another developer might come behind you and say, "Why are we doing this needless copy of the same data? I'm going to delete this." Then you get wrong answers because that same developer didn't read your developer's guide to pay attention to integration tests. There are multiple problems here, of course, but you can help the situation significantly with a simple comment: `// Copying to a data structure with the proper memory layout to interface with the library`.
+
+<img src="https://imgs.xkcd.com/comics/git_2x.png" width="400">
+
+https://xkcd.com/1421/
 
 Also, you should set the bar really high for what's obvious. Err on the side of clarity.
 

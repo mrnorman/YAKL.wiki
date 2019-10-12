@@ -59,7 +59,7 @@ typedef Kokkos::View<real***,Kokkos::LayoutRight,Kokkos::Device<Kokkos::Cuda,Kok
 
 Using this `typedef`, the user only sees `real3d` in the code to represent a 3-dimensional array. Nasty templated types can be shielded through the `auto` keyword as well when functions are returning them. We can also shield some of this from users through simple function and class wrappers. The template decisions, being made at compile-time anyway, can be hidden by a single-level abstraction that developers can easily find if they want to or ignore if they don't want to know about it.
 
-## Limit abstraction as much as possible
+## Limit abstraction
 
 Abstraction can reduce redundant code and significantly improve flexibility, but when taken past a single level of abstraction, it quickly makes the code you want to find hard to find. I've looked at C++ codes where I've had to duck through as many as 7 or 8 levels of abstraction either through wrappers, templates, or inheritance to find what I want to find, floating through several different files in the code. I've had times when I literally could not find the code unless I knew what some of the code was ahead of time and did a project-wide `grep`. This practice is clearly unacceptable for domain scientists and code readability. Whenever possible, indirection should be kept to a single level at most. 
 

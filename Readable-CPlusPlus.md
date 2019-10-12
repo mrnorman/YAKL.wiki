@@ -2,7 +2,9 @@ This is an evolving, incomplete, and probably pretty flawed document, but it's h
 
 ![](https://imgs.xkcd.com/comics/pointers.png)
 
-I fear this is likely how C++ and performance experts come across to domain scientist developers.
+I fear this is likely how C++ and performance experts come across to domain scientist developers. To be fair, this is almost certainly how C++ experts view domain scientists:
+
+![](https://imgs.xkcd.com/comics/code_quality_2x.png)
 
 # What does readability mean for scientific codes?
 
@@ -20,6 +22,10 @@ While readability is not an objective metric, for many science and engineering c
 2. I need to be able to recognize a **loop body** when I see one
 3. I need to know what the **effective looping** is doing
 4. I need to have recognizable data structures (e.g. MD arrays)
+
+## Don't be cute, slick, fancy, or any such adjective
+
+Your neat little trick to do something in one line instead of ten is most likely incomprehensible to the person beside you. Go ahead and be verbose in what you're trying to do, and add comments to make it clear. One of the problems with the evolving C++ standard is they are creating more and more ways to combine things in a smaller number of lines of code at the cost of clarity for programmers of every other language. For instance, why use a spaceship, yes...a spaceship..., (https://en.cppreference.com/w/cpp/language/default_comparisons) that could be made more clear with separate comparison operators? If you want to use things like this, I personally suggest you at least hide it from everyone else. The main point is that sometimes it's better to have more lines of code. Nearly everybody can solve a Rubik's cube (https://www.speedcube.com.au/pages/how-to-solve-a-rubiks-cube), but not everybody has the time or desire to memorize how to do it in the fewest moves with a blindfold on (https://ruwix.com/the-rubiks-cube/how-to-solve-the-rubiks-cube-blindfolded-tutorial).
 
 # Everyone Needs Training
 

@@ -1,4 +1,4 @@
-This is an evolving, incomplete, and probably pretty imperfect document, but it's hopefully a start to the conversation about readability for codes written in C++ portability frameworks for more traditional domain science code developers.
+This is an evolving, incomplete, and probably pretty flawed document, but it's hopefully a start to the conversation about readability for codes written in C++ portability frameworks for more traditional domain science code developers.
 
 # What does readability mean for scientific codes?
 

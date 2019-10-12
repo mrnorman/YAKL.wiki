@@ -4,7 +4,7 @@ This is an evolving, incomplete, and probably pretty flawed document, but it's h
 
 https://xkcd.com/138/
 
-I fear this is likely how C++ and performance experts come across to domain scientist developers. To be fair, this is almost certainly how C++ experts view domain scientists:
+I fear this is likely how C++ and performance experts come across to domain scientist developers. To be fair, this might be how some C++ and performance experts view domain scientists:
 
 ![](https://imgs.xkcd.com/comics/code_quality_2x.png)
 

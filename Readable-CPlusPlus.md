@@ -85,7 +85,7 @@ void computeTend_X(real3d &flux, real3d &tend, Domain &dom) {
   // for (int l=0; l<numState; l++) {
   //   for (int j=0; j<dom.ny; j++) {
   //     for (int i=0; i<dom.nx+1; i++) {
-  Kokkos::parallel_for( numState*dom.ny*(dom.nx+1) , KOKKOS_LAMBDA (int iGlob) {
+  Kokkos::parallel_for( (numState)*(dom.ny)*(dom.nx+1) , KOKKOS_LAMBDA (int iGlob) {
     int i, j, l;
     unpackIndices(iGlob,numState,dom.ny,dom.nx+1,l,j,i);
     // LOOP BODY BEGINS HERE

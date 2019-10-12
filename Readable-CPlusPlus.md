@@ -37,7 +37,7 @@ There's a natural tendency for each camp to point the finger at another and say,
 
 For instance, C++ portability approaches tend to look like CUDA in the sense that they expose the code as a kernel that operates on a single thread. Domain scientists will find this confusing until we show them that it's actually identical to the code you find inside a set of loop nests. The goal is to take what domain scientists consider confusing and express it in terms they're familiar with. The goal is also to help C++ experts frame their code in simpler expressions that come closer to what a domain scientist is used to seeing.
 
-Domain scientists aren't unintelligent, it's OK to expect them to go through a limited amount of training to bring them from where they are to a place where they can actively work in a C++ portability framework. At the same time, their degrees are **not** in computer science, and it's inappropriate to expect them to understand complex topics in C++.
+Domain scientists aren't unintelligent, it's OK to expect them to go through a limited amount of training to bring them from where they are to a place where they can actively work in a C++ portability framework. At the same time, their degrees are **not** in computer science, and it's unreasonable to expect them to understand complex topics in C++.
 
 Ultimately, I think the burden is probably larger on C++ expert developers to write code that is understandable to non-experts. But regardless, the paradigm where domain scientists write something they understand but performs abysmally and C++ and performance experts then turn that code into something very few can read is unsustainable. Both are going to have to create a common workspace that takes compromises on both parts.
 

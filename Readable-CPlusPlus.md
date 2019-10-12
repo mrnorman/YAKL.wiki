@@ -1,5 +1,9 @@
 This is an evolving, incomplete, and probably pretty flawed document, but it's hopefully a start to the conversation about readability for codes written in C++ portability frameworks for more traditional domain science code developers.
 
+![](https://imgs.xkcd.com/comics/pointers.png)
+
+I fear this is likely how C++ and performance experts come across to domain scientist developers.
+
 # What does readability mean for scientific codes?
 
 C++ performance portable codes ([Kokkos](https://github.com/kokkos/kokkos), [RAJA](https://github.com/LLNL/RAJA), [SYCL](https://www.khronos.org/sycl), [HC](https://rocm-documentation.readthedocs.io/en/latest/Programming_Guides/Programming-Guides.html#hc-programming-guide)) have a reputation for being "unreadable." In some cases, this reputation is justifiable, but I think there is a lot of sociology wrapped up in this statement. I also think that C++ portable codes **can** be written in a way that is easily read by traditional scientific code developers. A seasoned C++ programmer (which I certainly am not) will probably look at some of these codes and say they are trivially readable. Then again, C++ seems to have at least three main flavors:
@@ -98,5 +102,9 @@ void computeTend_X(real3d &flux, real3d &tend, Domain &dom) {
 
 ## Keep [SFINAE](https://en.cppreference.com/w/cpp/language/sfinae) and other complex concepts away from scientific developers
 
-Substitution Failure Is Not An Error [SFINAE](https://en.cppreference.com/w/cpp/language/sfinae) is a pretty wild concept domain scientists and should be hidden from any code you plan on them touching. I still don't know what's going on with `enable_if` and related capabilities. I only know generally what to do for the result I want (e.g., https://xkcd.com/1597). I'm sure there are a lot of other concepts similar to this as well, but not being a C++ expert myself, I leave those to the experts to deduce for themselves. Regardless, some of these concepts are really bizarre to non-C++ experts.
+Substitution Failure Is Not An Error [SFINAE](https://en.cppreference.com/w/cpp/language/sfinae) is a pretty wild concept domain scientists and should be hidden from any code you plan on them touching. I still don't know what's going on with `enable_if` and related capabilities. I only know generally what to do for the result I want:
+
+<img src="https://imgs.xkcd.com/comics/git_2x.png" width="400">
+
+I'm sure there are a lot of other concepts similar to this as well, but not being a C++ expert myself, I leave those to the experts to deduce for themselves. Regardless, some of these concepts are really bizarre to non-C++ experts.
 

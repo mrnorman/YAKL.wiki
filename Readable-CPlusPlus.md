@@ -21,7 +21,7 @@ There's a natural tendency for each camp to point the finger at another and say,
 
 For instance, C++ portability approaches tend to look like CUDA in the sense that they expose the code as a kernel that operates on a single thread. Domain scientists will find this confusing until we show them that it's actually identical to the code you find inside a set of loop nests. The goal for domain scientists is to take what they find confusing and express it in terms they're familiar with. The goal for C++ experts is to help them frame their code in simpler expressions that come closer to what a domain scientist is used to seeing.
 
-# Some Common Sense Steps Toward Readability
+# Some simple steps for C++ experts writing domain science code
 
 ## Only use iterators when absolutely necessary
 
@@ -29,13 +29,15 @@ C++ iterators are powerful, but they are rarely necessary in most scientific cod
 
 ## Hide templates when possible
 
-Template syntax gets pretty ugly to a domain scientist. When it's nested, it gets even uglier. We should hide it from domain scientists when we can. This can be done through typedefs:
+Template syntax gets pretty ugly to a domain scientist. When it's nested, it gets even uglier. We should hide it from domain scientists when we can. This can be done through `typedef`s:
 
 ```C++
 typedef Kokkos::View<real***,Kokkos::LayoutRight,Kokkos::Device<Kokkos::Cuda,Kokkos::CudaUVMSpace>> real3d;
 ```
 
-This way the user only sees `real3d` in the code to represent a 3-dimensional array. Nasty templated types can be shielded through the `auto` keyword as well when functions are returning them. We can also shield some of this from users through simple function and class wrappers. The template decisions, being made at compile-time anyway, can be hidden by a single-level abstraction that developers can easily find if they want to or ignore if they don't want to know about it.
+First off, if github had to add a horizontal scrollbar to that `typedef`, then it's just too much. Let's shield that from the user.
+
+Using this `typedef`, the user only sees `real3d` in the code to represent a 3-dimensional array. Nasty templated types can be shielded through the `auto` keyword as well when functions are returning them. We can also shield some of this from users through simple function and class wrappers. The template decisions, being made at compile-time anyway, can be hidden by a single-level abstraction that developers can easily find if they want to or ignore if they don't want to know about it.
 
 ## Limit abstraction as much as possible
 
@@ -72,5 +74,8 @@ void computeTend_X(real3d &flux, real3d &tend, Domain &dom) {
 
 This could also be done using Kokkos's `MDRange` policy for tightly nested loops, but I found it easier to unpack the indices myself with a utility function. Regardless, it's very obvious to a domain scientist in this case where the loop body begins and what the equivalent `for` loops are.
 
+## Keep [SFINAE](https://en.cppreference.com/w/cpp/language/sfinae) stuff far away from scientific developers
+
+Substitution Failure Is Not An Error [SFINAE](https://en.cppreference.com/w/cpp/language/sfinae) is a pretty wild concept domain scientists and should be hidden from any code you plan on them touching. I still don't know what's going on with `enable_if` and related capabilities. I only know generally what to do for the result I want (e.g., https://xkcd.com/1597) 
 
 

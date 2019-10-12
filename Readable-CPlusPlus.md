@@ -130,5 +130,5 @@ If you do something for which the motivations are not obvious, it's important to
 
 https://xkcd.com/1421/
 
-Also, you should set the bar really high for what's obvious. Err on the side of clarity.
+Also, you should set the bar high for what's obvious. Err on the side of clarity.
 

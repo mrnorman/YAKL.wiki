@@ -63,6 +63,8 @@ Using this `typedef`, the user only sees `real3d` in the code to represent a 3-d
 
 Abstraction can reduce redundant code and significantly improve flexibility, but when taken past a single level of abstraction, it quickly makes the code you want to find hard to find. I've looked at C++ codes where I've had to duck through as many as 7 or 8 levels of abstraction either through wrappers, templates, or inheritance to find what I want to find, floating through several different files in the code. I've had times when I literally could not find the code unless I knew what some of the code was ahead of time and did a project-wide `grep`. This practice is clearly unacceptable for domain scientists and code readability. Whenever possible, indirection should be kept to a single level at most. 
 
+<img src="https://external-preview.redd.it/1XuftAfkSNyK2nypxkAZRyR0H2aHnUyBIxFVZ59pj08.png?auto=webp&s=b06753c948d6c0c0513798fe986a6132d94e5172">
+
 ## Keep loops together when possible
 
 Typical domain science codes have loops that appear together inside functions. There is a habit in many C++ codes to over-modularize the code, making every infinitesimal operation its own function. This habit is formed to reduce redundant code, but this is not what domain scientists are used to. Modularization should be a compromise, not a hard and fast rule. If you end up with 50 lines of redundant code, I don't think that's always a bad idea.

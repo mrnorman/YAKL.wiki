@@ -1,1 +1,4 @@
-# See the right-hand sidebar for a collection of articles related to C++ portability in domain science codes
+## Bridging the code readability gap between C++ portability and domain scientists
+
+* [C++ Performance Portability for OpenACC and OpenMP Folks](https://github.com/mrnorman/YAKL/wiki/CPlusPlus-Performance-Portability-For-OpenACC-and-OpenMP-Folks)
+* [Readable C++](https://github.com/mrnorman/YAKL/wiki/Readable-CPlusPlus)

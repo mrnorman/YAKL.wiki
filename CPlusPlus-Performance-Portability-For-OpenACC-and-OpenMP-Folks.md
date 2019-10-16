@@ -1,4 +1,8 @@
-### Table of Contents
+## TL;DR
+
+C++ portability is **basically CUDA with a different syntax**, and it is applicable to any code. It is merely a **library**, not a separate language, and it is already **well supported by compilers**. It is similar to CUDA because you specify a kernel that operates on one thread and the number of threads to run. A "kernel" is identical to the code you find inside a loop or a set of loops, and the number of threads is the product of the loop dimensions outside the kernel code.
+
+## Table of Contents
 - [The Kernel Approach](#the-kernel-approach)
 - [How To Express a Kernel in C++](#how-to-express-a-kernel-in-c)
 - [C++ "Lambda"s](#user-content-c-lambdas)
@@ -14,9 +18,9 @@
 
 ***
 
-Performance portability is a bit of a unicorn in the real world. We all want something that works optimally on all architectures with a single source, but in the real world, we have to make compromises. The goal should be to find the route with the fewest limitations and the most flexibility. When it comes to portability, the "kernel" model has a lot of advantages. This is the model used in Nvidia's CUDA language, for instance.
-
 # The Kernel Approach
+
+Performance portability is a bit of a unicorn in the real world. We all want something that works optimally on all architectures with a single source, but in the real world, we have to make compromises. The goal should be to find the route with the fewest limitations and the most flexibility. When it comes to portability, the "kernel" model has a lot of advantages. This is the model used in Nvidia's CUDA language, for instance.
 
 The gist of the kernel approach is to give the following information:
 1. A kernel that performs the work of a single thread

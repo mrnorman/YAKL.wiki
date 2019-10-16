@@ -2,6 +2,8 @@
 
 C++ portability is **basically CUDA with a different syntax**, and it is applicable to any code. It is merely a **library**, not a separate language, and it is already **well supported by compilers**. It is similar to CUDA because you specify a kernel that operates on one thread and the number of threads to run. A "kernel" is identical to the code you find inside a loop or a set of loops, and the number of threads is the product of the loop dimensions outside the kernel code.
 
+
+
 ## Table of Contents
 - [The Kernel Approach](#the-kernel-approach)
 - [How To Express a Kernel in C++](#how-to-express-a-kernel-in-c)

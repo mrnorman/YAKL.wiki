@@ -233,7 +233,7 @@ inline void applyTendencies(realArr &state2, real const c0, realArr const &state
 }
 ```
 
-I like to leave the `for` loops commented to better describe what's going on in the kernel launch itself, since the syntax still seems kind of ugly to me. This code works both on the CPU and the GPU with a single source, and yes, it shamelessly copies the [Kokkos](https://github.com/kokkos/kokkos) syntax because it's a good syntax.
+I like to leave the `for` loops commented to better describe what's going on in the kernel launch itself, since the syntax still seems kind of ugly to me. This code works both on the CPU and the GPU with a single source, and yes, it shamelessly copies the [Kokkos](https://github.com/kokkos/kokkos) API because it's a good one.
 
 ## Some Notes for Fortran Users
 

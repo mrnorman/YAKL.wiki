@@ -20,11 +20,12 @@ When you refactor codes to run efficiently on GPUs, you often find that your per
   - kernel launch overheads for small kernels from fissioning
   - caching problems associated with kernel fissioning on the CPU
 - Manual tiling + pushing inner tile loop inside if-statements, challenge of loop leftovers
-- Enforcing mandatory aligned chunk datatype (HOMMEXX)
-- Alignment in allocations (aligned_alloc)
-- With no if-statements, allow template parameter for #pragma ivdep at CPU for loop
 
 ## C++ Concerns
+- Alignment in allocations (aligned_alloc)
+- With no if-statements, allow template parameter for #pragma ivdep at CPU for loop
+- Enforcing mandatory aligned chunk datatype (HOMMEXX)
+
 
 
 

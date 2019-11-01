@@ -3,10 +3,10 @@
 C++ portability is **basically CUDA with a different syntax**, and it is applicable to any code. It is merely a **library**, not a separate language, and it is already **well supported by compilers**. It is similar to CUDA because you specify a kernel that operates on one thread and the number of threads to run. A "kernel" is identical to the code you find inside a loop or a set of loops, and the number of threads is the product of the loop dimensions outside the kernel code.
 
 ### Loop Code
-<img src=https://raw.githubusercontent.com/wiki/mrnorman/YAKL/loopcode.png width=800>
+<img src=https://raw.githubusercontent.com/wiki/mrnorman/YAKL/loops.png width=800>
 
 ### Portable C++ Code
-<img src=https://raw.githubusercontent.com/wiki/mrnorman/YAKL/portablecode.png width=800>
+<img src=https://raw.githubusercontent.com/wiki/mrnorman/YAKL/parallel_for.png width=800>
 
 ## Table of Contents
 - [The Kernel Approach](#the-kernel-approach)

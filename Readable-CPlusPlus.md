@@ -102,7 +102,7 @@ void computeTend_X(real3d &flux, real3d &tend, Domain &dom) {
   // for (int l=0; l<numState; l++) {
   //   for (int j=0; j<dom.ny; j++) {
   //     for (int i=0; i<dom.nx; i++) {
-  yakl::parallel_for( numState , dom.ny , dom.nx , YAKL_LAMBDA (int l, int j, int i) {
+  yakl::parallel_for( numState,dom.ny,dom.nx , YAKL_LAMBDA (int l, int j, int i) {
     tend(l,j,i) = - ( flux(l,j,i+1) - flux(l,j,i) ) / dom.dx + src(l,j,i);
   });
 }
@@ -117,7 +117,7 @@ void computeTend_X(real3d &flux, real3d &tend, Domain &dom) {
   // for (int l=0; l<numState; l++) {
   //   for (int j=0; j<dom.ny; j++) {
   //     for (int i=0; i<dom.nx+1; i++) {
-  yakl::parallel_for( numState , dom.ny , dom.nx+1 , YAKL_LAMBDA (int l, int j, int i) {
+  yakl::parallel_for( numState,dom.ny,dom.nx+1 , YAKL_LAMBDA (int l, int j, int i) {
     tend(l,j,i) = - ( flux(l,j,i+1) - flux(l,j,i) ) / dom.dx + src(l,j,i);
   });
 }

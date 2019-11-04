@@ -94,6 +94,20 @@ void computeTend_X(real3d &flux, real3d &tend, Domain &dom) {
 }
 ```
 
+In YAKL, this would be a bit simpler:
+
+```C++
+// Compute x-direction tendencies as the flux divergence plus the source term
+void computeTend_X(real3d &flux, real3d &tend, Domain &dom) {
+  // for (int l=0; l<numState; l++) {
+  //   for (int j=0; j<dom.ny; j++) {
+  //     for (int i=0; i<dom.nx; i++) {
+  yakl::parallel_for( numState , dom.ny , dom.nx , YAKL_LAMBDA (int l, int j, int i) {
+    tend(l,j,i) = - ( flux(l,j,i+1) - flux(l,j,i) ) / dom.dx + src(l,j,i);
+  });
+}
+```
+
 It's very obvious to a domain scientist in this case where the loop body begins, what the equivalent `for` loops are, and what they can safely ignore. Also, if they need to change the loops, it's not that hard to parse out what to change to make that happen. Suppose they wanted to loop to `dom.nx+1`, for instance. They can pretty easily change the code to:
 
 
@@ -103,10 +117,7 @@ void computeTend_X(real3d &flux, real3d &tend, Domain &dom) {
   // for (int l=0; l<numState; l++) {
   //   for (int j=0; j<dom.ny; j++) {
   //     for (int i=0; i<dom.nx+1; i++) {
-  Kokkos::parallel_for( (numState)*(dom.ny)*(dom.nx+1) , KOKKOS_LAMBDA (int iGlob) {
-    int i, j, l;
-    unpackIndices(iGlob,numState,dom.ny,dom.nx+1,l,j,i);
-    // LOOP BODY BEGINS HERE
+  yakl::parallel_for( numState , dom.ny , dom.nx+1 , YAKL_LAMBDA (int l, int j, int i) {
     tend(l,j,i) = - ( flux(l,j,i+1) - flux(l,j,i) ) / dom.dx + src(l,j,i);
   });
 }

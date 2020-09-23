@@ -6,6 +6,7 @@ C++ portability is **basically CUDA with a different syntax**, and it is applica
 ```fortran
 real stateTend      (nx  ,ny,nz,numState);
 real stateFluxLimits(nx+1,ny,nz,numState);
+
 !$acc parallel loop collapse(4)
 do l = 1 , numState
   do k = 1 , nz
@@ -24,8 +25,14 @@ enddo
 typedef yakl::Array<float,4,yakl::memDevice,yakl::styleFortran> real4d;
 using yakl::fortran::parallel_for;
 using yakl::fortran::Bounds;
+
 real4d stateTend      ("stateTend"      ,nx  ,ny,nz,numState);
 real4d stateFluxLimits("stateFluxLimits",nx+1,ny,nz,numState);
+
+// do l = 1 , numState
+//   do k = 1 , nz
+//     do j = 1 , ny
+//       do i = 1 , nx
 parallel_for( Bounds<4>(numState,nz,ny,nx) ,
               YAKL_LAMBDA(int l, int k, int j, int i) { 
   stateTend(i,j,k,l) = - ( stateFluxLimits(i+1,j,k,l) -
@@ -38,8 +45,14 @@ parallel_for( Bounds<4>(numState,nz,ny,nx) ,
 typedef yakl::Array<float,4,yakl::memDevice,yakl::styleC> real4d;
 using yakl::c::parallel_for;
 using yakl::c::Bounds;
+
 real4d stateTend      ("stateTend"      ,numState,nz,ny,nx  );
 real4d stateFluxLimits("stateFluxLimits",numState,nz,ny,nx+1);
+
+// for (int l=0; l < numState; l++) {
+//   for (int k=0; k < nz; k++) {
+//     for (int j=0; j < ny; j++) {
+//       for (int i=0; i < nx; i++) {
 parallel_for( Bounds<4>(numState,nz,ny,nx) ,
               YAKL_LAMBDA(int l, int k, int j, int i) { 
   stateTend(l,k,j,i) = - ( stateFluxLimits(l,k,j,i+1) -
@@ -68,10 +81,10 @@ parallel_for( Bounds<4>(numState,nz,ny,nx) ,
 Performance portability is a bit of a unicorn in the real world. We all want something that works optimally on all architectures with a single source, but in the real world, we have to make compromises. The goal should be to find the route with the fewest limitations and the most flexibility. When it comes to portability, the "kernel" model has a lot of advantages. This is the model used in Nvidia's CUDA language, for instance.
 
 The gist of the kernel approach is to give the following information:
-1. A kernel that performs the work of a single thread
+1. A kernel that performs the work of a single thread's index
 2. The number of threads to run
 
-You basically just say, "Here's what I want to do for a given thread, and here's how many threads I have." With this information, a compiler and / or library can then launch those threads in whatever manner it wants. If you're on the CPU, you can wrap the kernel in a simple `for` loop. If you're on the GPU you can launch it as a GPU kernel, splitting the parallelism both within and between the GPU's vector units. If you're on the Intel MIC, you can tile the parallelism for appropriate caching.
+You basically just say, "Here's what I want to do for a given thread, and here's how many threads I have." With this information, a compiler and / or library can then launch those threads in whatever manner it wants. If you're on the CPU, you can wrap the kernel in a simple `for` loop. If you're on the GPU you can launch it as a GPU kernel. If you're on the Intel MIC, you can tile the parallelism for appropriate caching.
 
 As far as I can tell, the kernel approach is the most portable avenue we currently have for **general** computations. You can, of course, use tuned libraries like cuBLAS and cuFFT for specific computations and create Domain Specific Languages for slightly less specific cases. But the kernel approach allows you to define the "kernel" however you want for truly generic computations.
 
@@ -204,75 +217,68 @@ When you call parallel_for with the AddKernel functor, the compiler will generat
 
 # From Loops To Kernels: An Example
 
-Consider the following CPU code, which computes a Runge-Kutta update based on weights and previous states and tendencies:
+Consider the following CPU code, which x-direction tendencies give Finite-Volume fluxes in a fluids code:
 
-```C++
-inline void applyTendencies(realArr &state2, real const c0, realArr const &state0,
-                                             real const c1, realArr const &state1,
-                                             real const ct, realArr const &tend,
-                                             Domain const &dom) {
-  for (int l=0; l<numState; l++) {
-    for (int k=0; k<dom.nz; k++) {
-      for (int j=0; j<dom.ny; j++) {
-        for (int i=0; i<dom.nx; i++) {
-          state2(l,hs+k,hs+j,hs+i) = c0 * state0(l,hs+k,hs+j,hs+i) +
-                                     c1 * state1(l,hs+k,hs+j,hs+i) +
-                                     ct * dom.dt * tend(l,k,j,i);
-        }
-      }
-    }
-  }
-}
-```
+```fortran
+real stateTend      (nx  ,ny,nz,numState);
+real stateFluxLimits(nx+1,ny,nz,numState);
 
-In Fortran, if you were to port this to an accelerator using OpenACC or OpenMP offload, this function would look like:
-
-```FORTRAN
-subroutine applyTendencies(state2, c0, state0, c1, state1, ct, tend)
-  real, intent(  out) :: state2(:,:,:,:)
-  real, intent(in   ) :: c0, c1, ct
-  real, intent(in   ) :: state0(:,:,:,:), state1(:,:,:,:), tend(:,:,:,:)
-#ifdef _USE_OPENACC
-  !$acc parallel loop collapse(4)
-#elif defined(_USE_OPENMP)
-  !$omp target teams distribute parallel for simd collapse(4)
-#endif
-  do l=1,numState
-    do k=1,nz
-      do j=1,ny
-        do i=1,nx
-          state2(i,j,k,l) = c0 *    state0(i,j,k,l) + &
-                            c1 *    state1(i,j,k,l) + &
-                            ct * dt * tend(i,j,k,l)
-        enddo
+!$acc parallel loop collapse(4)
+do l = 1 , numState
+  do k = 1 , nz
+    do j = 1 , ny
+      do i = 1 , nx
+        stateTend(i,j,k,l) = - ( stateFluxLimits(i+1,j,k,l) -
+                                 stateFluxLimits(i  ,j,k,l) ) / dx;
       enddo
     enddo
   enddo
-end subroutine applyTendencies
+enddo
 ```
 
 Once this is transformed into a Lambda-based kernel launcher using the [YAKL](https://github.com/mrnorman/YAKL) library, this code becomes:
 
 ```C++
-inline void applyTendencies(realArr &state2, real const c0, realArr const &state0,
-                                             real const c1, realArr const &state1,
-                                             real const ct, realArr const &tend,
-                                             Domain const &dom) {
-  // for (int l=0; l<numState; l++) {
-  //   for (int k=0; k<dom.nz; k++) {
-  //     for (int j=0; j<dom.ny; j++) {
-  //       for (int i=0; i<dom.nx; i++) {
-  yakl::parallel_for( numState*dom.nz*dom.ny*dom.nx , YAKL_LAMBDA (int iGlob) {
-    int l, k, j, i;
-    unpackIndices(iGlob,numState,dom.nz,dom.ny,dom.nx,l,k,j,i);
-    state2(l,hs+k,hs+j,hs+i) = c0 * state0(l,hs+k,hs+j,hs+i) +
-                               c1 * state1(l,hs+k,hs+j,hs+i) +
-                               ct * dom.dt * tend(l,k,j,i);
-  }); 
-}
+typedef yakl::Array<float,4,yakl::memDevice,yakl::styleC> real4d;
+using yakl::c::parallel_for;
+using yakl::c::Bounds;
+
+real4d stateTend      ("stateTend"      ,numState,nz,ny,nx  );
+real4d stateFluxLimits("stateFluxLimits",numState,nz,ny,nx+1);
+
+// for (int l=0; l < numState; l++) {
+//   for (int k=0; k < nz; k++) {
+//     for (int j=0; j < ny; j++) {
+//       for (int i=0; i < nx; i++) {
+parallel_for( Bounds<4>(numState,nz,ny,nx) ,
+              YAKL_LAMBDA(int l, int k, int j, int i) { 
+  stateTend(l,k,j,i) = - ( stateFluxLimits(l,k,j,i+1) -
+                           stateFluxLimits(l,k,j,i  ) ) / dx;
+});  
 ```
 
-I like to leave the `for` loops commented to better describe what's going on in the kernel launch itself, since the syntax still seems kind of ugly to me. This code works both on the CPU and the GPU with a single source, and yes, it shamelessly copies the [Kokkos](https://github.com/kokkos/kokkos) API because it's a good one.
+If we wanted to keep the code looking like Fortran (using YAKL's Fortran-like `Array`s), we get:
+
+```C++
+typedef yakl::Array<float,4,yakl::memDevice,yakl::styleFortran> real4d;
+using yakl::fortran::parallel_for;
+using yakl::fortran::Bounds;
+
+real4d stateTend      ("stateTend"      ,nx  ,ny,nz,numState);
+real4d stateFluxLimits("stateFluxLimits",nx+1,ny,nz,numState);
+
+// do l = 1 , numState
+//   do k = 1 , nz
+//     do j = 1 , ny
+//       do i = 1 , nx
+parallel_for( Bounds<4>(numState,nz,ny,nx) ,
+              YAKL_LAMBDA(int l, int k, int j, int i) { 
+  stateTend(i,j,k,l) = - ( stateFluxLimits(i+1,j,k,l) -
+                           stateFluxLimits(i  ,j,k,l) ) / dx;
+});
+```
+
+I like to leave the `for` loops commented to better describe what's going on in the kernel launch itself, since the syntax still seems kind of ugly to me. This code works both on the CPU and the GPU with a single source.
 
 ## Some Notes for Fortran Users
 
@@ -327,12 +333,11 @@ class Exchange {
     auto &haloSendBufW = this->haloSendBufW;
     auto &haloSendBufE = this->haloSendBufE;
     auto &nPack        = this->nPack       ;
-    yakl::parallel_for( n*dom.nz*dom.ny*hs , YAKL_LAMBDA (int iGlob) {
-      int v, k, j, ii;
-      unpackIndices(iGlob,n,dom.nz,dom.ny,hs,v,k,j,ii);
-      int nGlob = dom.nz*dom.ny*hs;
-      haloSendBufW(nPack*nGlob+iGlob) = a(v,hs+k,hs+j,hs    +ii);
-      haloSendBufE(nPack*nGlob+iGlob) = a(v,hs+k,hs+j,dom.nx+ii);
+    parallel_for( Bounds<4>(n,nz,ny,hs) ,
+                  YAKL_LAMBDA (int v, int k, int j, int ii) {
+      int nGlob = nz*ny*hs;
+      haloSendBufW(nPack*nGlob+iGlob) = a(v,hs+k,hs+j,hs+ii);
+      haloSendBufE(nPack*nGlob+iGlob) = a(v,hs+k,hs+j,nx+ii);
     });
     nPack = nPack + n;
   }
@@ -344,10 +349,9 @@ The lines starting with `auto` are the ones that create the local references tha
 
 # Further Resources
 
-A good place to look is the Kokkos and RAJA wikis:
-
 * https://github.com/kokkos/kokkos/wiki
 * https://raja.readthedocs.io/en/master
+* https://github.com/mrnorman/YAKL
 
 AMD ROCm's HC library and Khronos's SYCL library also implement similar approaches:
 

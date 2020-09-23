@@ -1,12 +1,51 @@
 ## TL;DR
 
-C++ portability is **basically CUDA with a different syntax**, and it is applicable to any code. It is merely a **library**, not a separate language, and it is already **well supported by compilers**. It is similar to CUDA because you specify a kernel that operates on one thread and the number of threads to run. A "kernel" is identical to the code you find inside a loop or a set of loops, and the number of threads is the product of the loop dimensions outside the kernel code.
+C++ portability is **basically CUDA with a different syntax**, and it is applicable to any code. It is merely a **library**, not a separate language, and it is already **well supported by all major compilers**. It is similar to CUDA because you specify a kernel that operates on one thread and the number of threads to run. A "kernel" is identical to the code you find inside a loop or a set of loops, and the number of threads is the product of the loop dimensions outside the kernel code.
 
-### Loop Code
-<img src=https://raw.githubusercontent.com/wiki/mrnorman/YAKL/loops.png width=800>
+### Looped OpenACC Fortran Code
+```fortran
+real stateTend      (nx  ,ny,nz,numState);
+real stateFluxLimits(nx+1,ny,nz,numState);
+!$acc parallel loop collapse(4)
+do l = 1 , numState
+  do k = 1 , nz
+    do j = 1 , ny
+      do i = 1 , nx
+        stateTend(i,j,k,l) = - ( stateFluxLimits(i+1,j,k,l) -
+                                 stateFluxLimits(i  ,j,k,l) ) / dx;
+      enddo
+    enddo
+  enddo
+enddo
+```
 
-### Portable C++ Code
-<img src=https://raw.githubusercontent.com/wiki/mrnorman/YAKL/parallel_for.png width=800>
+### Portable C++ Code (Fortran-style YAKL `Array`s)
+```C++
+typedef yakl::Array<float,4,yakl::memDevice,yakl::styleFortran> real4d;
+using yakl::fortran::parallel_for;
+using yakl::fortran::Bounds;
+real4d stateTend      ("stateTend"      ,nx  ,ny,nz,numState);
+real4d stateFluxLimits("stateFluxLimits",nx+1,ny,nz,numState);
+parallel_for( Bounds<4>(numState,nz,ny,nx) ,
+              YAKL_LAMBDA(int l, int k, int j, int i) { 
+  stateTend(i,j,k,l) = - ( stateFluxLimits(i+1,j,k,l) -
+                           stateFluxLimits(i  ,j,k,l) ) / dx;
+});
+```
+
+### Portable C++ Code (C-style YAKL `Array`s)
+```C++
+typedef yakl::Array<float,4,yakl::memDevice,yakl::styleC> real4d;
+using yakl::c::parallel_for;
+using yakl::c::Bounds;
+real4d stateTend      ("stateTend"      ,numState,nz,ny,nx  );
+real4d stateFluxLimits("stateFluxLimits",numState,nz,ny,nx+1);
+parallel_for( Bounds<4>(numState,nz,ny,nx) ,
+              YAKL_LAMBDA(int l, int k, int j, int i) { 
+  stateTend(l,k,j,i) = - ( stateFluxLimits(l,k,j,i+1) -
+                           stateFluxLimits(l,k,j,i  ) ) / dx;
+});  
+```
 
 ## Table of Contents
 - [The Kernel Approach](#the-kernel-approach)

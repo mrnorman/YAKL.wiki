@@ -32,3 +32,9 @@ Similarly, if you have a Fortran `Array` indexed as above, you can wrap it in a 
 Array<float,3,memDevice,styleC> arrC("arrC",arrFortran.data(),nz,ny,nx);
 ```
 
+# Interoperating with Kokkos `View` objects
+
+There are a couple of gotchas in dealing with a Kokkos `View`. Kokkos isn't as transparent as YAKL regarding the underlying data layout, and it's on purpose. Kokkos allows you to more flexibly switch how the data is laid out for performance purposes. This does, however, make it a bit more difficult to deal with other frameworks and with libraries. When wrapping a Kokkos `View` object in a YAKL `Array` object, the Kokkos `LayoutRight` is synonymous with YAKL's `styleC`, and Kokkos `LayoutLeft` is synonymous with YAKL's `styleFortran`. Any other layout (or an unspecified layout) will have undefined behavior. For instance, Kokkos `View` objects are supposedly `LayoutRight` on the CPU by default and `LayoutLeft` on the GPU (as a default), so it's not always easy to know what kind of data you have under the hood in Kokkos. When in doubt, write a small test driver to make sure you know what the `View` object's layout is.
+
+If the Kokkos `View` object is `LayoutRight`, then you should treat it as if it were a YAKL `Array` object of `styleC` in the examples above. If it is `LayoutLeft`, then you should treat it as if it were a YAKL `Array` object of `styleFortran` in the examples above.
+

@@ -13,7 +13,7 @@ parallel_for( nx , YAKL_LAMBDA (int i) {
 });
 ```
 
-Instead, the data must be declared inside the the kernels:
+Instead, thread-private data must be declared **inside** the the kernels:
 ```C++
 // The following code is correct
 parallel_for( nx , YAKL_LAMBDA (int i) {

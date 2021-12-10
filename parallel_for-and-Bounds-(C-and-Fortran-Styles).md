@@ -117,8 +117,8 @@ yakl::fortran::parallel_for( yakl::fortran::Bounds<2>({-1,ny+1,2},nx) , YAKL_LAM
 });
 ```
 
-### Named `parallel_for`
-If you plan to eventually use YAKL's automated timers and CUDA NVTX wrappers in nvprof, it is beneficial to label your `parallel_for` calls. These are `parallel_for` calls that begin with a string label.
+## Labeled `parallel_for`
+If you plan to eventually use YAKL's automated timers and CUDA NVTX wrappers in nvprof, it is beneficial to label your `parallel_for` calls. These are `parallel_for` calls that begin with a string label (see the top of this page).
 
 ## Readability with `using`
 Tired of typing `yakl::fortran::` over and over? Use the C++ `using` command:

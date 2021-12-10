@@ -144,3 +144,11 @@ parallel_for( nx , YAKL_LAMBDA (int i) { c(i) = sum( a(i) , b(i) ); });
 
 ## Can `parallel_for` be nested in another `parallel_for`?
 No, YAKL does not support this.
+
+## How do you run just one thread on the device?
+```C++
+parallel_for( 1 , YAKL_LAMBDA (int dummy) {
+  //work
+});
+```
+

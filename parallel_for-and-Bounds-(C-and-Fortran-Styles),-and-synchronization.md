@@ -18,6 +18,8 @@ template <int DIMS> Bounds<DIMS>( std::vector<int> d0 [ , std::vector<int> d1 , 
 
 YAKL's `parallel_for` is the workhorse of dispatching code on parallel threads, and the `Bounds` class is how you specify the implied (potentially multi-dimensional) loops for the threads. To pass the body of a set of loops to a `parallel_for` function, it is by far the most convenient to use a C++ "lambda" expression. If you're a C++ novice and don't understand what that is, just see the examples below for how to turn loops into a `parallel_for` call. If you're a Fortran developer, then see the Fortran examples below. If you're more advanced in C++, and you want to create your own functor, then feel free to do that and pass an instance of it to the `parallel_for` in place of the lambda expressions below. All examples below are using C-style behavior.
 
+**Important**: All `parallel_for` calls are asynchronous by default relative to CPU work. To synchronize with the host, you must use the `yakl::fence()` function (see below).
+
 ```C++
 for (int i=0; i < nx; i++) {
   a(i) = 1;
@@ -141,6 +143,9 @@ You *can* call functions from `parallel_for` kernels. Any routine you want to ca
 YAKL_INLINE float sum(float x, float y) { return x+y; }
 parallel_for( nx , YAKL_LAMBDA (int i) { c(i) = sum( a(i) , b(i) ); });
 ```
+
+## Synchronization
+Asynchronous operations on the device are synchronized with the host by using the `yakl::fence()` function. This corresponds to `cudaDeviceSynchronize()` in CUDA and similar in HIP.
 
 ## Can `parallel_for` be nested in another `parallel_for`?
 No, YAKL does not support this.

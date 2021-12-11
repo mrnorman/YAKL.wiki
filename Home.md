@@ -5,8 +5,11 @@ Author: Matt Norman (Oak Ridge National Laboratory) - [mrnorman.github.io](https
 Contributors:
 
 Matt Norman (Oak Ridge National Laboratory)
+
 Isaac Lyngaas (Oak Ridge National Laboratory)
+
 Abhishek Bagusetty (Argonne National Laboratory)
+
 Mark Berrill (Oak Ridge National Laboratory)
 
 ## YAKL Documentation:

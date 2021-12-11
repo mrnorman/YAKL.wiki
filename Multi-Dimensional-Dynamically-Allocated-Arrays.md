@@ -34,6 +34,12 @@ for (int i=0; i < 2; i++) {
 }
 ```
 
+## C-style and Fortran-style Arrays
+
+C-style `Array` objects have lower bounds of zero and row-major index ordering (meaning the right-most index varies the fastest).
+
+Fortran-style `Array` objects have lower bounds that default to 1 but can change and column-major index ordering (meaning the left-most index varies the fastest).
+
 ## Shallow and Deep Copy
 YAKL `Array` objects use what is called "shallow copy" by default. What this means is that the copy and move constructors / assignment operators only copy the metadata of the Array and the pointer address, **not** the data itself. To copy the data itself is called a "deep copy". Therefore, you can performantly pass `Array` objects by value because only a small amount of data is actually copied.
 ```C++

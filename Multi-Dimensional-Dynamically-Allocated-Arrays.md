@@ -189,3 +189,6 @@ The most common situation by far in which memory leaks associated with `Array` o
 ## How do I do index checking?
 
 If you pass `-DYAKL_DEBUG` to the YAKL compiler flags, array index checking is turned on. It will even detect if you create an `Array` object on the host and access its data on the device and vice versa (and thrown an error if the YAKL hardware backend has disparate memory spaces between host and device). With `-DYAKL_DEBUG`, YAKL will also check to see if you try to access data in an `Array` object that hasn't been allocated yet. 
+
+## Thread Safety
+Reference counting, allocation, and deallocation are all inside `std::mutex` critical regions, and therefore, `Array` objects can be safely used inside CPU threaded regions that use pthreads, `std::thread`, or OpenMP CPU threads.

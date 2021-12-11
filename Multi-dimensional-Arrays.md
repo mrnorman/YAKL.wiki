@@ -19,8 +19,20 @@ Array(const char *label, T *data, std::vector d0 [, std::vector d1,...]); // Own
 Array<double,1,memDevice,styleFortran>("arr",{-1,nx+2});
 ```
 
-# `Array`
 YAKL's multi-dimensional `Array` class provides a convenient way to manage multi-dimensional data (up to 8 dimensions). `memDevice` `Array` objects support any C++ type that is `std::is_arithmetic<T>`. `memHost` `Array` objects support any type, since a constructor can be called on the host. `Array` objects come in C-style or Fortran-style. `Array` objects can be "owned" (meaning allocation and free is managed by the `Array` object, and references are counted); or they can be "non-owned", meaning no allocation, free, or reference counting is handled by the `Array` object. Reference counting means keeping track of how many `Array` objects are aliasing the same data pointer, to avoid deallocating the data while it's still being used.
+
+## Indexing an `Array` object
+`Array` objects are indexed via the C++ `operator()` overload:
+```C++
+Array<float,3,memHost,styleC> a("a",4,3,2);
+for (int k=0; k < 4; k++) {
+for (int j=0; j < 3; j++) {
+for (int i=0; i < 2; i++) {
+  a(k,j,i) = -999.;
+}
+}
+}
+```
 
 ## Shallow and Deep Copy
 YAKL `Array` objects use what is called "shallow copy" by default. What this means is that the copy and move constructors / assignment operators only copy the metadata of the Array and the pointer address, **not** the data itself. To copy the data itself is called a "deep copy". Therefore, you can performantly pass `Array` objects by value because only a small amount of data is actually copied.
@@ -76,10 +88,104 @@ std::cout << d; // This will be all 4's
 std::cout << b; // This will be all 3's
 ```
 
+**Fortran users, please note this**: In Fortran, a = b implies a coy of data from b to a. In portable C++ (YAKL), however, a = b only copies the metadata (and the data *pointer*, but not the data itself).
+
 ## How do I deallocate an Array object?
+If you created your `Array` object inside a function, including `main()`, you do not need to explicitly deallocate. Just like in Fortran, the moment the `Array` object falls out of scope, it is automatically deallocated. This is by far the preferred method.
+
+However, there are mainly two cases when explicit deallocation is desirable: (1) the `Array` object has a static lifetime (e.g., it lives in global or namespace scope); and (2) the `Array` object is large, and you want to deallocate it before allocating something else to avoid excessive memory usage.
+
+There are two ways to deallocate an `Array` object:
+```C++
+Array<real,1,memDevice,styleC> arr("arr",1024*1024*32);
+arr.deallocate();                        // approach 1
+arr = Array<real,1,memDevice,styleC>();  // approach 2
+```
+
+The first approach explicitly calls the `deallocate()` method. The second approach replaces the `Array` object with an empty array object, causing the existing object to fall out of scope at that location and be automatically deallocated.
+
+## Reshaping `Array` objects
+
+You can reshape an `Array` object by either calling the `reshape()` member function or the `collapse()` member function.
+```C++
+Array<real,3,memDevice,styleC> a("a",10,9,8);
+// Create an Array with two dimensions shaped as (10,72)
+auto b = a.reshape<2>({10,72});  // This is cheap
+// b now shares a's data pointer in a shallow copy, but its dimensions are different
+// You'll have a runtime error if the product of dimensions doesn't match
+
+// create an Array with one dimension, collapsing all dimensions into one
+auto c = a.collapse();  // This is cheap
+// c now shares the data pointer with a and b, but its dimension is 720
+```
+
+## Copying data between host and device
+
+The `deep_copy_to()`, `createHostCopy()`, and `createDeviceCopy()` routines manage data between host and device memory spaces.
+* `a.deep_copy_to(b);` will copy data from `a` to `b`, regardless of which memory spaces `a` and `b` live.
+* `auto b = a.createHostCopy();` will allocate a new `memHost` `Array` object, `b`, with the metadata shallow copied from `a` and the data deep copied from `a` regardless of where `a` lives. 
+* `auto b = a.createDeviceCopy();` will allocate a new `memDevice` `Array` object, `b`, with the metadata shallow copied from `a` and the data deep copied from `a` regardless of where `a` lives. 
+
+## Miscellaneous routines
+* `YAKL_INLINE T *data()`: Get the raw data pointer used by this `Array` object
+* `YAKL_INLINE int get_rank()`: Get the number of dimensions
+* `YAKL_INLINE index_t totElems()`: Get the total number of array elements. `index_t` is an `unsigned int` by default.
+* `YAKL_INLINE span_is_contiguous()`: Always true
+* `YAKL_INLINE initialized()`: Determine if this `Array` object has been allocated
+* `const char *label()`: Get the label for the `Array` object. Returns empty string if `YAKL_DEBUG` is not defined as a macro
+* `YAKL_INLILNE SArray<index_t,1,rank> get_dimensions()`: Get the dimension sizes of this `Array` object in the form of a static `Array` object.
+* `YAKL_INLILNE SArray<index_t,1,rank> get_lbounds()`: Get the lower bounds of this `Array` object in the form of a static `Array` object. For C-style arrays, this is always zeroes 
+* `YAKL_INLILNE SArray<index_t,1,rank> get_ubounds()`: Get the dimension sizes of this `Array` object in the form of a static `Array` object. For C-style arrays, this is always the size of the dimension minus 1.
+
+
+## How do I print an `Array` object?
+```C++
+#include <iostream>
+Array<float,1,memDevice,styleFortran> arr("arr",10);
+memset(arr,10.f);
+// This works for host or device arrays. Device arrays are copied to the host before printing
+std::cout << arr;
+```
+
+## How do I slice an `Array` object
+
+YAKL supports only basic slicing at present, meaning that you must slice out entire dimensions rather than partial dimensions. Also, the slices must be contiguous. The syntax is as follows:
+
+```C++
+using yakl::COLON;
+Array<float,3,memDevice,styleFortran> a("a",nx,ny,nz);
+// b = a(:,:,k)    -- "Grab a horizontal slice at this vertical level"
+auto b = a.slice<2>(COLON,COLON,k);
+// The number inside the <> is the number of dimensions in the resulting slice
+// Also note that the COLON's must be at the left since it's column-major ordering
+
+Array<float,3,memDevice,styleC> c("c",nz,ny,nx);
+auto d = c.slice<2>(k,COLON,COLON);
+// C-style is row-major ordering, so COLON's must be at the right
+```
+
+**Important**: slices are not reference counted or owned. The result of a `slice<N>()` call is an `Array` object that uses the data pointer from the `Array` object it is sliced from. Therefore, if the `Array` object you slice from is deallocated while you're still using the slice, you'll have a memory error.
+
+## How do I create an `Array` of `const` data?
+
+To begin, you never allocate an `Array` with a `const` underlying data type. The reason is that if the underlying data type is `const`, then you can't write to it after creating the `Array` object and allocating the `const` data pointer. Instead, you create an `Array` object with non-`const` type, write to it, and then convert it to a `const`-type array that shares the same data pointer and reference counter pointer (incrementing the reference counter).
+
+Confused? See the example below:
+```C++
+Array<real,1,memDevice,styleC> arrTemp("arr",10);
+parallel_for( 10 , YAKL_LAMBDA (int i) { arrTemp(i) = i; })
+// Create a const-type array using the initialized non-const-type array
+Array<real const,1,memDevice,styleC> arr(arrTemp);  // East const for the win!
+```
+
+Now, when you use `arr`, any attempts to write to it will be met with a nice comprehensible error during compile time, and its data is protected.
+
+Note that you **can** create a non-const array inside a function, then convert it to a const array object, and pass the resulting const array object back by value. This is because the const array object shared the reference pointer with the non-const one you created, and therefore, the data pointer lives out of the function scope.
 
 ## In what circumstances can memory leaks happen?
 
+The most common situation by far in which memory leaks associated with `Array` objects will happen is when you declare `Array` objects with a static lifetime (e.g., you place them in global or namespace scope, or you apply the `static` keyword to a class data member), meaning they never fall out of scope until the program exits. It is easy to allocate something and forget to deallocate it explicitly.
 
+## How do I do index checking?
 
-
+If you pass `-DYAKL_DEBUG` to the YAKL compiler flags, array index checking is turned on. It will even detect if you create an `Array` object on the host and access its data on the device and vice versa (and thrown an error if the YAKL hardware backend has disparate memory spaces between host and device). With `-DYAKL_DEBUG`, YAKL will also check to see if you try to access data in an `Array` object that hasn't been allocated yet. 

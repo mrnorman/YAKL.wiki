@@ -8,6 +8,10 @@ Contributors:
 * Abhishek Bagusetty (Argonne National Laboratory)
 * Mark Berrill (Oak Ridge National Laboratory)
 
+## Example YAKL Usage
+For a self-contained example of how to use YAKL, please checkout the `cpp/` folder of the miniWeather repo
+* https://github.com/mrnorman/miniWeather
+
 ## YAKL Documentation:
 * [Introduction and Overview](https://github.com/mrnorman/YAKL/wiki/Introduction-and-Overview)
 * [Using and Compiling with YAKL](https://github.com/mrnorman/YAKL/wiki/Using-and-Compiling-with-YAKL)

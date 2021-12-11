@@ -3,14 +3,10 @@
 Author: Matt Norman (Oak Ridge National Laboratory) - [mrnorman.github.io](https://mrnorman.github.io)
 
 Contributors:
-
-Matt Norman (Oak Ridge National Laboratory)
-
-Isaac Lyngaas (Oak Ridge National Laboratory)
-
-Abhishek Bagusetty (Argonne National Laboratory)
-
-Mark Berrill (Oak Ridge National Laboratory)
+* Matt Norman (Oak Ridge National Laboratory)
+* Isaac Lyngaas (Oak Ridge National Laboratory)
+* Abhishek Bagusetty (Argonne National Laboratory)
+* Mark Berrill (Oak Ridge National Laboratory)
 
 ## YAKL Documentation:
 * [Introduction and Overview](https://github.com/mrnorman/YAKL/wiki/Introduction-and-Overview)

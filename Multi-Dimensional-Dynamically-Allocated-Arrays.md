@@ -91,18 +91,28 @@ std::cout << b; // This will be all 3's
 **Fortran users, please note this**: In Fortran, a = b implies a coy of data from b to a. In portable C++ (YAKL), however, a = b only copies the metadata (and the data *pointer*, but not the data itself).
 
 ## How do I deallocate an Array object?
+
 If you created your `Array` object inside a function, including `main()`, you do not need to explicitly deallocate. Just like in Fortran, the moment the `Array` object falls out of scope, it is automatically deallocated. This is by far the preferred method.
 
 However, there are mainly two cases when explicit deallocation is desirable: (1) the `Array` object has a static lifetime (e.g., it lives in global or namespace scope); and (2) the `Array` object is large, and you want to deallocate it before allocating something else to avoid excessive memory usage.
 
-There are two ways to deallocate an `Array` object:
+There are three ways to deallocate an `Array` object:
+1. Explicitly call the `arr.deallocate()` class method
+2. Replace the `Array` object with another `Array` object (forcing the previous object to fall out of scope). Replacing with an empty `Array` object is also valid.
+3. Let it fall out of scope naturally
+ 
 ```C++
-Array<real,1,memDevice,styleC> arr("arr",1024*1024*32);
-arr.deallocate();                        // approach 1
-arr = Array<real,1,memDevice,styleC>();  // approach 2
+void foo() {
+  Array<real,1,memDevice,styleC> arr ("arr", 1024*1024*32);
+  Array<real,1,memDevice,styleC> arr2("arr2",1024*1024*32);
+  Array<real,1,memDevice,styleC> arr3("arr3",1024*1024*32);
+  Array<real,1,memDevice,styleC> arr4("arr4",1024*1024*32);
+  arr.deallocate();                        // arr is deallocated
+  arr2 = Array<real,1,memDevice,styleC>(); // arr2 is deallocated
+  arr3 = arr4                              // arr3 is deallocated and now uses arr4's data pointer and metadata
+}
+// After this function completes, arr4 is deallocated by falling out of scope
 ```
-
-The first approach explicitly calls the `deallocate()` method. The second approach replaces the `Array` object with an empty array object, causing the existing object to fall out of scope at that location and be automatically deallocated.
 
 ## Reshaping `Array` objects
 

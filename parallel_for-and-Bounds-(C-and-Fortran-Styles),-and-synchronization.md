@@ -159,3 +159,6 @@ parallel_for( 1 , YAKL_LAMBDA (int dummy) {
 });
 ```
 
+## Does YAKL Support Hierarchical Parallelism?
+
+YAKL does not support hierarchical or multi-level parallelism on the device, and there are no current plans to support this with YAKL syntax. However, there are plans to integrate Kokkos parallel dispatch with YAKL `Array` objects and YAKL intrinsics. At that point, it will be possible for the developer to use the Kokkos parallel dispatch, which does include hierarchical parallelism.

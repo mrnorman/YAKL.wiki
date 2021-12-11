@@ -166,6 +166,8 @@ auto d = c.slice<2>(k,COLON,COLON);
 
 **Important**: slices are not reference counted or owned. The result of a `slice<N>()` call is an `Array` object that uses the data pointer from the `Array` object it is sliced from. Therefore, if the `Array` object you slice from is deallocated while you're still using the slice, you'll have a memory error.
 
+If you want to **write** to the array slice passed to a function, you must save it as a temporary variable first and pass the temporary variable: E.g., `auto tmp = arr.slice<2>({COLON,COLON,ind1,ind2});  myfunc(tmp);`. This is because C++ treats objects returned by value as `const`. If you're only reading from the array slice, you can pass it directly inline because it obeys `const`
+
 ## How do I create an `Array` of `const` data?
 
 To begin, you never allocate an `Array` with a `const` underlying data type. The reason is that if the underlying data type is `const`, then you can't write to it after creating the `Array` object and allocating the `const` data pointer. Instead, you create an `Array` object with non-`const` type, write to it, and then convert it to a `const`-type array that shares the same data pointer and reference counter pointer (incrementing the reference counter).

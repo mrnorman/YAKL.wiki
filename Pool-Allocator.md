@@ -36,7 +36,9 @@ YAKL's pool allocator is pretty informative and will try to let you know what to
 * The pool allocator responds to environment variables to control the initial allocation size, and the size of each additional pool as it grows
 * Minimal internal segmentation for any pattern of allocations and frees
 * Warns the user if allocations are left allocated after the pool is destroyed
+* Thread safe, so feel free to use the pool inside CPU-threaded regions. Gator uses `std::mutex` to lock and unlock, so it is thread safe for pthreads, `std::thread`, and OpenMP CPU threads.
 
 The pool search and allocation algorithm is not the fastest, but it is as close to optimal in terms of memory usage and segmentation as you can get. The cost is typically fine because the cost of allocating data is overlapped with GPU kernel execution in most contexts. Regardless, the cost is still significantly less than most accelerator device calls to `malloc` and `free`.
 
 The pool is turned of for backends where the memory address space on the device is the same as that of the host. The reason is that OS calls to `malloc` and `free` typically have their own pool manager and are reasonably fast.
+

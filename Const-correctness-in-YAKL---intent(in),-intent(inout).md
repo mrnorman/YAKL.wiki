@@ -7,7 +7,7 @@ Const correctness is the notion that you want to ensure you know what's read-onl
 This idea gets a little hairy with YAKL (or *any* portable C++ implementation for that matter). The reason is the shallow copy / move semantics of the `Array` classes.
 
 ### When to use a `const` modifier on the `Array` object
-As long as you are not overwriting an `Array` object (this is not talking about writing to the data pointed to by an `Array` object but rather overwriting the object itself -- this will be explained better in the example below), it should include the `const` modifier. This means that most of the time, you should have a `const` modifier to all `Array` objects being passed as function parameters.
+As long as you are not overwriting an `Array` object (this is not talking about writing to the data pointed to by an `Array` object but rather overwriting the object itself -- this will be explained better in the example below), it should include the `const` modifier. This means that most of the time, you should have a `const` modifier to all `Array` objects being passed as function parameters. If you add `const` and weren't supposed to, then the compiler will throw an error at compile time.
 
 ### When to use an `Array` of a `const` data type: `intent(in)`
 If you are not writing to the data pointed to by an `Array` object (this corresponds to `intent(in)` in Fortran codes), then it needs to be accepted in the function arguments as an `Array` object templated on a `const` data type. In these cases, it must be passed by value and not by reference because, typically, the `Array` object being passed is not templated on a `const` data type.
@@ -56,6 +56,6 @@ typedef Array<real const,2,memDevice,styleC> realConst2d;
 | Fortran intent                                                  | C++ function parameter form |
 | --------------------------------------------------------------- | --------------------------- |
 | `intent(in)`                                                    | `realConst2d array`         |
-| `intent(inout)` / intent(out) (Array object is not overwritten) | `real2d const &array`       |
-| `intent(inout)` / intent(out) (Array object is overwritten)     | `real2d &array`             |
+| `intent(inout)` / `intent(out)` (Array object is not overwritten) | `real2d const &array`       |
+| `intent(inout)` / `intent(out)` (Array object is overwritten)     | `real2d &array`             |
 

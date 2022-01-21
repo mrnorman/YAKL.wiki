@@ -16,6 +16,7 @@ For a self-contained example of how to use YAKL, please checkout the `cpp/` fold
 ## YAKL Documentation:
 * [Introduction and Overview](https://github.com/mrnorman/YAKL/wiki/Introduction-and-Overview)
 * [Using and Compiling with YAKL](https://github.com/mrnorman/YAKL/wiki/Using-and-Compiling-with-YAKL)
+* [Common Issues / Errors](https://github.com/mrnorman/YAKL/wiki/Common-Issues---Errors)
 * [`parallel_for`, `Bounds`, C-style and Fortran-style, `YAKL_INLINE`, `YAKL_LAMBDA`, `fence()`](https://github.com/mrnorman/YAKL/wiki/parallel_for-and-Bounds-(C-and-Fortran-Styles),-and-synchronization)
 * [`Array` Multi-Dimensional Dynamically-Allocated Arrays, C-style and Fortran-style, Shallow and Deep Copy, Deallocation, Reshaping, Host / Device Management, Slicing, `const` Data Types, Index Checking](https://github.com/mrnorman/YAKL/wiki/Multi-Dimensional-Dynamically-Allocated-Arrays)
 * [`SArray` and `FSArray` Statically-sized Arrays, C-style and Fortran-style, ](https://github.com/mrnorman/YAKL/wiki/Multi-Dimensional-Statically-Sized-Arrays)

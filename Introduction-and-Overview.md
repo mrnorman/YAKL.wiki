@@ -1,7 +1,7 @@
 ## Overview
 YAKL (like Kokkos and RAJA) is a portable C++ library that allows developers to conveniently run code on different hardware backends like CUDA, HIP, and SYCL for single-source portability. YAKL, Kokkos, and RAJA are all just C++ libraries, and the code is purely C++ without any language extensions. For more information about portable C++ libraries, particularly from the perspective of using directives, please read [this article](https://github.com/mrnorman/YAKL/wiki/CPlusPlus-Performance-Portability-For-OpenACC-and-OpenMP-Folks).
 
-The YAKL API is similar to Kokkos in many ways, but is quite simplified and has much stronger and Fortran-like behavior in the arrays and parallel loops. YAKL currently has backends for:
+The YAKL API is similar to Kokkos in many ways, but is simplified and has stronger Fortran-like behavior in the arrays and parallel loops. YAKL currently has backends for:
 * CPUs (serial)
 * CPU OpenMP threading
 * CUDA

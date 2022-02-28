@@ -41,4 +41,3 @@ For a self-contained example of how to use YAKL, please checkout the `cpp/` fold
 
 ### Other Articles
 * [C++ Portability for OpenACC and OpenMP Folks](https://github.com/mrnorman/YAKL/wiki/CPlusPlus-Performance-Portability-For-OpenACC-and-OpenMP-Folks)
-* [Some Issues for CPU-GPU Performance Portability](https://github.com/mrnorman/YAKL/wiki/CPU-GPU-Performance-Portability)

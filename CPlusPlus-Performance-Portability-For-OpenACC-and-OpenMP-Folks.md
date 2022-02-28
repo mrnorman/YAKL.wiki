@@ -131,7 +131,7 @@ public:
     b = bIn;
     c = cIn;
   }
-  void operator() (int const i) {
+  void operator() (int i) const {
     c[i] = a[i] + b[i];
   }
 };

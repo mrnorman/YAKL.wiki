@@ -47,4 +47,5 @@ When you define `YAKL_B4B`, YAKL automatically turns on "Managed Memory" (for CU
 
 ## Gotchas
 
-The only "gotcha" I can think of is that you *cannot* run a `YAKL_DEVICE_LAMBDA` on the host. So please to not add `yakl::DefaultLaunchConfigB4b()` to the end of a `parallel_for` call that uses `YAKL_DEVICE_LAMBDA`. You'll need to use `YAKL_LAMBDA` instead.
+1. Since `-DYAKL_B4B` turns on Managed memory, you will no longer be able to detect issues where you try to use device data on the host. So please have one test with `-DYAKL_B4B` enabled to check for bitwise differences from baseline. But also have another test without that flag to ensure you don't encounter segfaults or YAKL error messages from these situations.
+2. You *cannot* run a `YAKL_DEVICE_LAMBDA` on the host. So please to not add `yakl::DefaultLaunchConfigB4b()` to the end of a `parallel_for` call that uses `YAKL_DEVICE_LAMBDA`. You'll need to use `YAKL_LAMBDA` instead.

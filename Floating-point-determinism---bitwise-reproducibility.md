@@ -29,6 +29,8 @@ for (int k=0; k < 10; k++) {
   yakl::ScalarLiveOut<real> sum(0.);  // Scalars written to in kernels must be
                                       // allocated on the device via ScalarLiveOut
 
+  // yakl::intrinsics::sum(data) is clearly the more sensible choice for this
+  // situation, but this is for demonstration only
   parallel_for( n , YAKL_LAMBDA (int i) {
     yakl::atomicAdd( sum() , data(i) );
   } , yakl::DefaultLaunchConfigB4b() );

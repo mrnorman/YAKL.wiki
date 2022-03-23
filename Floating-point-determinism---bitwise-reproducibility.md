@@ -22,11 +22,12 @@ int constexpr n = 1024*16;
 Array<real,1,memDevice,styleC> data("data",n);
 
 parallel_for( n , YAKL_LAMBDA (int i) {
-  data(i) = yakl::Random(i).genFP<real>();
+  data(i) = yakl::Random(i).genFP<real>();  // Rand # in [0,1]
 });
 
 for (int k=0; k < 10; k++) {
-  yakl::ScalarLiveOut<real> sum(0.);
+  yakl::ScalarLiveOut<real> sum(0.);  // Scalars written to in kernels must be
+                                      // allocated on the device via ScalarLiveOut
 
   parallel_for( n , YAKL_LAMBDA (int i) {
     yakl::atomicAdd( sum() , data(i) );

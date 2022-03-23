@@ -32,6 +32,7 @@ For a self-contained example of how to use YAKL, please checkout the `cpp/` fold
 * [YAKL Timers](https://github.com/mrnorman/YAKL/wiki/YAKL-Timers)
 * [Thread-Private Data](https://github.com/mrnorman/YAKL/wiki/Thread-Private-Data)
 * [Asynchronicity in YAKL](https://github.com/mrnorman/YAKL/wiki/Asynchronicity-in-YAKL)
+* [Floating point determinism / bitwise reproducibility with YAKL](https://github.com/mrnorman/YAKL/wiki/Floating-point-determinism---bitwise-reproducibility)
 * [Improving Readability with `typedef`, `using`, and `auto`](https://github.com/mrnorman/YAKL/wiki/Readability-with-%22auto%22,-%22typedef%22,-and-%22using%22)
 * [YAKL Interoperability with Kokkos](https://github.com/mrnorman/YAKL/wiki/YAKL-Interoperation-with-Kokkos)
 * [Moving Data Between Host and Device Memory](https://github.com/mrnorman/YAKL/wiki/Moving-Data-Between-Host-and-Device-Memory)

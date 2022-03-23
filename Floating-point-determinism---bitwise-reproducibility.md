@@ -20,7 +20,7 @@ using yakl::COLON;
 
 typedef double real;
 int constexpr n = 1024*16;
-Array<real,1,yakl::memDevice,styleC> data("data",n);
+Array<real,1,memDevice,styleC> data("data",n);
 
 parallel_for( n , YAKL_LAMBDA (int i) {
   data(i) = yakl::Random(i).genFP<real>();

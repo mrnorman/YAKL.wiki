@@ -7,7 +7,6 @@ It turns out that YAKL's reliance on cub and hipCUB for reductions is beneficial
 For atomics, the developer will need to be involved here, but the effort is low. First, all `parallel_for` launches that have an `atomicAdd` call need to have an extra parameter, `yakl::DefaultLaunchConfigB4b()`, added to the end of the `parallel_for` calls. What this does is tell YAKL that if the `YAKL_B4B` macro is passed in from the compiler, then this kernel should be run serially on the host rather than in parallel on the GPU. If the `YAKL_B4B` macro is not defined, then the kernel runs efficiently in parallel on the GPU like normal without bitwise reproducibility. An example is below:
 
 ```C++
-#include <iostream>
 #include "YAKL.h"
 
 using yakl::Array;

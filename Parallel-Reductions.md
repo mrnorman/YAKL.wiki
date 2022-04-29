@@ -1,7 +1,8 @@
-YAKL provides convenient parallel reductions via routines that mimic the Fortran intrinsics: `sum()`, `minval()`, and `maxval()`. To perform an efficient parallel reduction on an `Array`, `SArray`, or `FSArray` object using vendor libraries, simply use:
+YAKL provides convenient parallel reductions via routines that mimic the Fortran intrinsics: `sum()`, `minval()`, `maxval()`, and `product()`. To perform an efficient parallel reduction on an `Array`, `SArray`, or `FSArray` object using vendor libraries, simply use:
 * `yakl::intrinsics::sum(array);`
 * `yakl::intrinsics::minval(array);`
 * `yakl::intrinsics::maxval(array);`
+* `yakl::intrinsics::product(array);`
 
 If performed on an `Array` object, the reduction launches a kernel and therefore cannot be called from inside another kernel. If performed on an `SArray` or `FSArray` object, this can be done within a kernel or on the host.
 

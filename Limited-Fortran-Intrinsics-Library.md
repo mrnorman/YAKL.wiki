@@ -1,4 +1,5 @@
-YAKL contains a limited library of Fortran intrinsic functions. Currently, they include the following:
+YAKL contains a limited library of Fortran intrinsic functions. Currently, they include the functions below. All computations-based (e.g., not `tiny` or `epsilon`) intrinsics called on `SArray` and `FSArray` objects are done in serial and can be performed inside `parallel_for` kernels. All computations-based intrinsics called on `memDevice` `Array` objects will invoke a kernel and cannot per performed inside `parallel_for` kernels.
+
 * **abs**: Absolute value (element-wise) of an array
   * Same as the Fortran intrinsic. Works on all `Array`, `SArray`, and `FSArray` objects.
 * **all**: Determines if all of the elements of a `bool` array are `true`

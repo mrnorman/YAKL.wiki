@@ -20,7 +20,7 @@ For a self-contained example of how to use YAKL, please checkout the `cpp/` fold
 * [`parallel_for`, `Bounds`, C-style and Fortran-style, `YAKL_INLINE`, `YAKL_LAMBDA`, `fence()`](https://github.com/mrnorman/YAKL/wiki/parallel_for-and-Bounds-(C-and-Fortran-Styles),-and-synchronization)
 * [`Array` Multi-Dimensional Dynamically-Allocated Arrays, C-style and Fortran-style, Shallow and Deep Copy, Deallocation, Reshaping, Host / Device Management, Slicing, `const` Data Types, Index Checking](https://github.com/mrnorman/YAKL/wiki/Multi-Dimensional-Dynamically-Allocated-Arrays)
 * [`SArray` and `FSArray` Statically-sized Arrays, C-style and Fortran-style, ](https://github.com/mrnorman/YAKL/wiki/Multi-Dimensional-Statically-Sized-Arrays)
-* [Parallel Reductions (`minval`, `maxval`, `sum`)](https://github.com/mrnorman/YAKL/wiki/Parallel-Reductions)
+* [Parallel Reductions (`minval`, `maxval`, `sum`, and `product`)](https://github.com/mrnorman/YAKL/wiki/Parallel-Reductions)
 * [Atomics (`atomicAdd`, `atomicMin`, `atomicMax`)](https://github.com/mrnorman/YAKL/wiki/Atomics)
 * [Scalar Live-Out](https://github.com/mrnorman/YAKL/wiki/ScalarLiveOut)
 * [YAKL's Fortran Intrinsics Library](https://github.com/mrnorman/YAKL/wiki/Limited-Fortran-Intrinsics-Library)

@@ -1,6 +1,8 @@
 YAKL contains a limited library of Fortran intrinsic functions. Currently, they include the following:
 * **abs**: Absolute value (element-wise) of an array
   * Same as the Fortran intrinsic. Works on all `Array`, `SArray`, and `FSArray` objects.
+* **all**: Determines if all of the elements of a `bool` array are `true`
+  * Same as the Fortran intrinsic except without the optional `dim` argument. Works on all `Array`, `SArray`, and `FSArray` objects.
 * **allocated**: Determines if an array has been allocated
   * Same as the Fortran intrinsic. Works on all `Array`, `SArray`, and `FSArray` objects.
 * **any**: Determines if any of the elements of a `bool` array are `true`

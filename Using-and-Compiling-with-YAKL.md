@@ -70,7 +70,7 @@ Here is a table describing the CMake options to enable a given backend.
 | ------------- | ---------------------- | --------------------------- | ----- |
 | None / CPU    | `-DYAKL_ARCH=""`       | `-DYAKL_CXX_FLAGS="..."`    |       |
 | OpenMP 3.5    | `-DYAKL_ARCH="OPENMP"` | `-DYAKL_OPENMP_FLAGS="..."` | You must add all flags yourself, including OpenMP-enabling flags. |
-| CUDA          | `-DYAKL_ARCH="CUDA"`   | `-DYAKL_CUDA_FLAGS="..."`   | YAKL automatically adds `-x cu --expt-extended-lambda --expt-relaxed-constexpr -Wno-deprecated-gpu-targets -DTHRUST_IGN    ORE_CUB_VERSION_CHECK -std=c++17`. You must add `-arch sm_??` yourself along with any other CUDA specific options you want. Please do not specify `-std c++??` in your `YAKL_CUDA_FLAGS`. CUDA doesn't like multiple definitions of the standard. |
+| CUDA          | `-DYAKL_ARCH="CUDA"`   | `-DYAKL_CUDA_FLAGS="..."`   | YAKL automatically adds `-x cu --expt-extended-lambda --expt-relaxed-constexpr -Wno-deprecated-gpu-targets -DTHRUST_IGN    ORE_CUB_VERSION_CHECK -std=c++17`. You must add `-arch sm_??` yourself along with any other CUDA specific options you want. Please do not specify `-std=c++??` in your `YAKL_CUDA_FLAGS`. CUDA doesn't like multiple definitions of the standard. If `-std=c++??` is added through other avenues in CMake, this may also cause a problem. CUDA also does not like multiple optimization level flags `-O[0-4]` |
 | HIP           | `-DYAKL_ARCH="HIP"`    | `-DYAKL_HIP_FLAGS="..."`    | You must add all flags yourself.  |
 | SYCL          | `-DYAKL_ARCH="SYCL"`   | `-DYAKL_SYCL_FLAGS="..."`   | You must add all flags yourself. |
 

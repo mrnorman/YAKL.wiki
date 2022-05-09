@@ -64,7 +64,7 @@ The following compiler flags will also affect YAKL behavior:
 * `-DYAKL_AUTO_PROFILE`: Turn on the YAKL timers, and automatically add timers around all `parallel_for` calls that provide a label.
 
 #### Table of backend options
-Here is a table describing the CMake options to enable a given backend. 
+Here is a table describing the CMake options to enable a given backend. YAKL automatically sets the C++ standard to 17 inside CMake for all YAKL source files.
 
 | Backend       | `-DYAKL_ARCH`          | Setting flags               | Notes |
 | ------------- | ---------------------- | --------------------------- | ----- |

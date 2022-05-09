@@ -15,7 +15,7 @@ yakl::timer_start("mylabel")
 yakl::timer_stop("mylabel")
 ```
 
-If you're using YAKL's internal timers, please be sure to set the CPP macro `-DYAKL_PROFILE` to turn them on and get output. If you've overriden YAKL's internal timers with your own, please to not set `YAKL_PROFILE` or `YAKL_AUTO_PROFILE` at this time. These will be enabled for external timers in the future, but for now, for external timers, please manually place `timer_start()` and `timer_stop()` for now.
+If you're using YAKL's internal timers, please be sure to set the CPP macro `-DYAKL_PROFILE` to turn them on and get output. If you've overriden YAKL's internal timers with your own, please to not set `YAKL_PROFILE` or `YAKL_AUTO_PROFILE` at this time. These will be enabled for external timers in the future, but for now, for external timers, please manually place `timer_start()` and `timer_stop()`.
 
 To make profiling easier when using YAKL's internal timers, you can also pass `-DYAKL_AUTO_PROFILE`, and YAKL will wrap timer calls around every `parallel_for` call in the code using its name as a label. All `parallel_for` calls without a string name will be timed as "unlabeled".
 

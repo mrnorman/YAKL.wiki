@@ -63,5 +63,17 @@ The following compiler flags will also affect YAKL behavior:
 * `-DYAKL_PROFILE`: Turn on the YAKL timers so that calls to `yakl::timer_start()` and `yakl::timer_stop()` will actually call the GPTL timers. 
 * `-DYAKL_AUTO_PROFILE`: Turn on the YAKL timers, and automatically add timers around all `parallel_for` calls that provide a label.
 
+#### Table of backend options
+Here is a table describing the CMake options to enable a given backend. 
+
+| Backend       | `-DYAKL_ARCH`          | Setting flags               | Notes |
+| ------------- | ---------------------- | --------------------------- | ----- |
+| None / CPU    | `-DYAKL_ARCH=""`       | `-DYAKL_CXX_FLAGS="..."`    |       |
+| OpenMP 3.5    | `-DYAKL_ARCH="OPENMP"` | `-DYAKL_OPENMP_FLAGS="..."` | You must add all flags yourself, including OpenMP-enabling flags. |
+| CUDA          | `-DYAKL_ARCH="CUDA"`   | `-DYAKL_CUDA_FLAGS="..."`   | YAKL automatically adds `-x cu --expt-extended-lambda --expt-relaxed-constexpr -Wno-deprecated-gpu-targets -DTHRUST_IGN    ORE_CUB_VERSION_CHECK -std=c++17`. You must add `-arch sm_??` yourself along with any other CUDA specific options you want. Please do not specify `-std c++??` in your `YAKL_CUDA_FLAGS`. CUDA doesn't like multiple definitions of the standard. |
+| HIP           | `-DYAKL_ARCH="HIP"`    | `-DYAKL_HIP_FLAGS="..."`    | You must add all flags yourself.  |
+| SYCL          | `-DYAKL_ARCH="SYCL"`   | `-DYAKL_SYCL_FLAGS="..."`   | You must add all flags yourself. |
+
+
 ### Traditional `Makefile`
 If you want to use a `Makefile` approach, then when you want to use a given YAKL backend, you'll need to specify `-DYAKL_ARCH_<LANG>`, where `<LANG>` is one of the previously mentioned backend labels. You're on your own regarding any other compilation issues, but you can use the `CMakeLists.txt` file for guidance. It is kept as simple as possible for this purpose.

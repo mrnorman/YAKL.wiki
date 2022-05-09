@@ -40,6 +40,7 @@ set(YAKL_CUDA_FLAGS "-O3 -arch sm_70 -ccbin mpic++")
 set(YAKL_F90_FLAGS "-O3")
 # Add the YAKL library and perform other needed target tasks
 # This provides a CMake status message giving the flags YAKL is using for all YAKL source files
+# This will also set ${YAKL_COMPILER_FLAGS} in the parent scope for the user to check
 add_subdirectory(${YAKL_HOME} ./yakl)
 # Create a target
 add_[library|executable](TARGET ...)
@@ -47,7 +48,6 @@ add_[library|executable](TARGET ...)
 #    link yakl into that target, and set the appropriate C++ standard
 include(${YAKL_HOME}/yakl_utils.cmake)
 yakl_process_target(TARGET)
-# YAKL will set ${YAKL_COMPILER_FLAGS} in the parent scope for the user to check
 ```
 
 YAKL's `yakl_process_target()` macro processes the target's C++ source files, it will automatically link the `yakl` library target into the `TARGET` you pass in, and it will set the appropriate C++ standard. For the CUDA backend, YAKL will set all C++ source files as CUDA files for CMake compilation.

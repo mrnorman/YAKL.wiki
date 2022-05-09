@@ -34,10 +34,8 @@ To use YAKL in another CMake project, the following is a template workflow to us
 set(YAKL_ARCH "CUDA")  
 # Set YAKL_[ARCH_NAME]_FLAGS where ARCH_NAME is CUDA, HIP, SYCL, OPENMP45, or CXX (for CPU targets)
 set(YAKL_CUDA_FLAGS "-O3 -arch sm_70 -ccbin mpic++")
-# YAKL_C_FLAGS will be used for compiling internal YAKL C files (currently only GPTL)
-set(YAKL_C_FLAGS "-O3")
 # YAKL_F90_FLAGS will be used for compiling internal YAKL Fortran 90 files
-#    (currently only GPTL and YAKL Fortran hooks)
+#    (currently only for gator_mod.F90, Fortran hooks to the YAKL pool allocator and YAKL init() and finalize() )
 set(YAKL_F90_FLAGS "-O3")
 # Add the YAKL library and perform other needed target tasks
 add_subdirectory(${YAKL_HOME} ./yakl)

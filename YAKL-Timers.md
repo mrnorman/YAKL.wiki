@@ -8,7 +8,7 @@ yakl::timer_stop("mylabel")
 
 ## If using YAKL's internal timers:
 
-If you're using YAKL's internal timers, please be sure to set the CPP macro `-DYAKL_PROFILE` to turn them on and get output. YAKL automatically calls timer_init() and timer_finalize() for you during `yakl::init()` and `yakl::finalize()` when using the default internal YAKL timers. To make profiling easier when using YAKL's internal timers, you can also pass `-DYAKL_AUTO_PROFILE`, and YAKL will wrap timer calls around every `parallel_for` call in the code using its name as a label. All `parallel_for` calls without a string name will be timed as "unlabeled".
+If you're using YAKL's internal timers, please be sure to set the CPP macro `-DYAKL_PROFILE` to turn them on and get output. YAKL automatically calls `yakl::timer_init()` and `yakl::timer_finalize()` for you during `yakl::init()` and `yakl::finalize()` when using the default internal YAKL timers. To make profiling easier when using YAKL's internal timers, you can also pass `-DYAKL_AUTO_PROFILE`, and YAKL will wrap timer calls around every `parallel_for` call in the code using its name as a label. All `parallel_for` calls without a string name will be timed as "unlabeled".
 
 **Important:** All timer calls involve an `fence()` operation to ensure GPU kernels are accurately timed. This can add significant overhead to latency-sensitive (small-workload) applications. Also, if you do not specify either `-DYAKL_PROFILE` or `-DYAKL_AUTO_PROFILE`, then all timer calls will become no-ops.
 

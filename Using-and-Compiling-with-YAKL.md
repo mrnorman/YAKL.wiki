@@ -27,7 +27,7 @@ The `YAKL.h` file excludes the following, which you will need to include separat
 It is highly recommended to use the YAKL CMake integration via `add_subdirectory(/path/to/yakl  /path/to/binary/location)`. 
 
 ### CMake
-To use YAKL in another CMake project, the following is a template workflow to use in your CMakeLists.txt, assuming a target called `TARGET` and a list of C++ source files called `${CXX_SRC}`, and a yakl clone in the directory `${YAKL_HOME}`.
+To use YAKL in another CMake project, the following is a template workflow to use in your CMakeLists.txt, assuming a target called `TARGET` and a yakl repo in the directory `${YAKL_HOME}`.
 
 ```cmake
 # YAKL_ARCH can be CUDA, HIP, SYCL, OPENMP, or empty (for serial CPU backend)
@@ -42,8 +42,6 @@ set(YAKL_F90_FLAGS "-O3")
 # This provides a CMake status message giving the flags YAKL is using for all YAKL source files
 # This will also set ${YAKL_COMPILER_FLAGS} in the parent scope for the user to check
 add_subdirectory(${YAKL_HOME} ./yakl)
-# Create a target
-add_[library|executable](TARGET ...)
 # Set YAKL properties on all C++ source files in a target, 
 #    link yakl into that target, and set the appropriate C++ standard
 include(${YAKL_HOME}/yakl_utils.cmake)

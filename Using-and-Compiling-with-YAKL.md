@@ -30,15 +30,19 @@ It is highly recommended to use the YAKL CMake integration via `add_subdirectory
 To use YAKL in another CMake project, the following is a template workflow to use in your CMakeLists.txt, assuming a target called `TARGET` and a list of C++ source files called `${CXX_SRC}`, and a yakl clone in the directory `${YAKL_HOME}`.
 
 ```cmake
-# YAKL_ARCH can be CUDA, HIP, SYCL, OPENMP, OPENMP45, or empty (for serial CPU backend)
+# YAKL_ARCH can be CUDA, HIP, SYCL, OPENMP, or empty (for serial CPU backend)
 set(YAKL_ARCH "CUDA")  
-# Set YAKL_[ARCH_NAME]_FLAGS where ARCH_NAME is CUDA, HIP, SYCL, OPENMP45, or CXX (for CPU targets)
+# Set YAKL_[ARCH_NAME]_FLAGS where ARCH_NAME is CUDA, HIP, SYCL, OPENMP, or CXX (for CPU targets)
 set(YAKL_CUDA_FLAGS "-O3 -arch sm_70 -ccbin mpic++")
 # YAKL_F90_FLAGS will be used for compiling internal YAKL Fortran 90 files
-#    (currently only for gator_mod.F90, Fortran hooks to the YAKL pool allocator and YAKL init() and finalize() )
+#    Currently only for gator_mod.F90, Fortran hooks to the YAKL pool allocator
+         and YAKL init() and finalize()
 set(YAKL_F90_FLAGS "-O3")
 # Add the YAKL library and perform other needed target tasks
+# This provides a CMake status message giving the flags YAKL is using for all YAKL source files
 add_subdirectory(${YAKL_HOME} ./yakl)
+# Create a target
+add_[library|executable](TARGET ...)
 # Set YAKL properties on all C++ source files in a target, 
 #    link yakl into that target, and set the appropriate C++ standard
 include(${YAKL_HOME}/yakl_utils.cmake)
@@ -58,7 +62,7 @@ The following compiler flags will also affect YAKL behavior:
 * `-DYAKL_MANAGED_MEMORY`: Leads to CUDA, HIP, and SYCL backends using Managed memory allocations. If `-D_OPENACC` is also specified, then managed memory allocations will also tell the OpenACC runtime to ignore memory addresses in the ranges allocated. if `-D_OPENMP45` is also specified, then the same thing is done for the OpenMP runtime. This causes those runtimes to avoid moving the data, since the Managed memory runtime will automaticall do this.
 * `-DHAVE_MPI`: Highly recommended for all MPI applications to allow YAKL to only inform the user from the master task (rank `0`)
 * `-DMEMORY_DEBUG`: Turns on memory debugging printing to help the user identify memory issues. This will do a *lot* of output, and it is recommended to only do this on runs with one MPI task.
-* `-DYAKL_PROFILE`: Turn on the YAKL timers so that calls to `yakl::timer_start()` and `yakl::timer_stop()` will actually call the GPTL timers. 
+* `-DYAKL_PROFILE`: Turn on the YAKL timers so that calls to `yakl::timer_start()` and `yakl::timer_stop()` will actually call the timers. 
 * `-DYAKL_AUTO_PROFILE`: Turn on the YAKL timers, and automatically add timers around all `parallel_for` calls that provide a label.
 
 #### Table of backend options

@@ -74,4 +74,4 @@ Here is a table describing the CMake options to enable a given backend. YAKL aut
 | SYCL          | `-DYAKL_ARCH="SYCL"`   | `-DYAKL_SYCL_FLAGS="..."`   | You must add all flags yourself. |
 
 ### Traditional `Makefile`
-If you want to use a `Makefile` approach, then when you want to use a given YAKL backend, you'll need to specify `-DYAKL_ARCH_<LANG>`, where `<LANG>` is one of the previously mentioned backend labels. You're on your own regarding any other compilation issues, but you can use the `CMakeLists.txt` file for guidance. It is kept as simple as possible for this purpose.
+If you want to use a `Makefile` approach, then when you want to use a given YAKL backend, you'll need to specify `-DYAKL_ARCH_<LANG>`, where `<LANG>` is one of the previously mentioned backend labels (CXX, CUDA, HIP, SYCL, or OPENMP). You're on your own regarding any other compilation issues, but you can use the `CMakeLists.txt` file for guidance. It is kept as simple as possible for this purpose.

@@ -48,7 +48,6 @@ add_[library|executable](TARGET ...)
 include(${YAKL_HOME}/yakl_utils.cmake)
 yakl_process_target(TARGET)
 # YAKL will set ${YAKL_COMPILER_FLAGS} in the parent scope for the user to check
-message(STATUS "YAKL Compiler Flags: ${YAKL_COMPILER_FLAGS}")
 ```
 
 YAKL's `yakl_process_target()` macro processes the target's C++ source files, it will automatically link the `yakl` library target into the `TARGET` you pass in, and it will set the appropriate C++ standard. For the CUDA backend, YAKL will set all C++ source files as CUDA files for CMake compilation.

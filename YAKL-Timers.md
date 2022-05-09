@@ -1,4 +1,13 @@
-YAKL includes performance timers based on the General Purpose Timing Library (GPTL) by Jim Rosinski (https://github.com/jmrosinski/GPTL). To use timers, simple place these calls around the code you want to time:
+By default YAKL's timers use YAKL's own internal timer library. To override YAKL's timers to use another library, such as GPTL for instance, please use the following functions to override YAKL's timer calls with your own perferred code:
+
+```C++
+yakl::set_timer_init    ( std::function<void ()>             func );
+yakl::set_timer_finalize( std::function<void ()>             func );
+yakl::set_timer_start   ( std::function<void (char const *)> func );
+yakl::set_timer_stop    ( std::function<void (char const *)> func );
+```
+
+To use YAKL's timers, please use `yakl::timer_init()`, `yakl::timer_start("label")`, `yakl::timer_stop("label")`, and `yakl::timer_finalize()`.
 
 ```C++
 yakl::timer_start("mylabel")

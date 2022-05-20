@@ -39,6 +39,7 @@ For a self-contained example of how to use YAKL, please checkout the `cpp/` fold
 * [Can I Use Runtime-Sized Arrays on the Stack Inside Kernels?](https://github.com/mrnorman/YAKL/wiki/Can-I-use-runtime-sized-stack-arrays-inside-kernels%3F)
 * [How To Investigate a Suspected Device Memory Leak](https://github.com/mrnorman/YAKL/wiki/How-To-Investigate-Memory-Leaks)
 * [More Information About YAKL's Multi-Dimensional `Array` Classes](https://github.com/mrnorman/YAKL/wiki/YAKL-Multi-Dimensional-Array-Classes)
+* [How Do I Hide Host Code from the Device Compiler Pass?](https://github.com/mrnorman/YAKL/wiki/How-do-I-shield-host-code-from-the-device-compiler%3F)
 
 ### Other Articles
 * [C++ Portability for OpenACC and OpenMP Folks](https://github.com/mrnorman/YAKL/wiki/CPlusPlus-Performance-Portability-For-OpenACC-and-OpenMP-Folks)

@@ -37,6 +37,7 @@ For a self-contained example of how to use YAKL, please checkout the `cpp/` fold
 * [YAKL Interoperability with Kokkos](https://github.com/mrnorman/YAKL/wiki/YAKL-Interoperation-with-Kokkos)
 * [Moving Data Between Host and Device Memory](https://github.com/mrnorman/YAKL/wiki/Moving-Data-Between-Host-and-Device-Memory)
 * [Can I Use Runtime-Sized Arrays on the Stack Inside Kernels?](https://github.com/mrnorman/YAKL/wiki/Can-I-use-runtime-sized-stack-arrays-inside-kernels%3F)
+* [YAKL Debugging Tips](https://github.com/mrnorman/YAKL/wiki/YAKL-Debugging-Tips)
 * [How To Investigate a Suspected Device Memory Leak](https://github.com/mrnorman/YAKL/wiki/How-To-Investigate-Memory-Leaks)
 * [More Information About YAKL's Multi-Dimensional `Array` Classes](https://github.com/mrnorman/YAKL/wiki/YAKL-Multi-Dimensional-Array-Classes)
 * [How Do I Hide Host Code from the Device Compiler Pass?](https://github.com/mrnorman/YAKL/wiki/How-do-I-shield-host-code-from-the-device-compiler%3F)

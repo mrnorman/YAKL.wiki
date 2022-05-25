@@ -36,7 +36,7 @@ set(YAKL_ARCH "CUDA")
 set(YAKL_CUDA_FLAGS "-O3 -arch sm_70 -ccbin mpic++")
 # YAKL_F90_FLAGS will be used for compiling internal YAKL Fortran 90 files
 #    Currently only for gator_mod.F90, Fortran hooks to the YAKL pool allocator
-         and YAKL init() and finalize()
+#        and YAKL init() and finalize()
 set(YAKL_F90_FLAGS "-O3")
 # Add the YAKL library and perform other needed target tasks
 # This provides a CMake status message giving the flags YAKL is using for all YAKL source files

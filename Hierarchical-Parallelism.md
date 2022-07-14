@@ -50,7 +50,7 @@ OR
 ```C++
 parallel_outer("mylabel",Bounds<2>(ny,nx),YAKL_LAMBDA (int j, int i, InnerHandler handler) {
   // My lambda code
-} , LaunchConfig<MAX_INNER_LOOP_SIZE>.set_inner_size(actual_inner_loop_size) );
+} , LaunchConfig<MAX_INNER_LOOP_SIZE>().set_inner_size(actual_inner_loop_size) );
 ```
 
 Ensure that `actual_inner_loop_size <= MAX_INNER_LOOP_SIZE`.
@@ -65,9 +65,9 @@ As with other `parallel_for` APIs, the beginning string label `str` is optional 
 
 The first template parameter of `LaunchConfig` tells YAKL what the maximum size of the inner loop should be. As a template parameter, it must be known at compile time, and YAKL has reasons for this requirement (mostly computational efficiency reasons). It's **highly** recommended for the user to set this with a compile-time-known value that provides a maximum bound on the size of the inner parallel loop. Without the user setting this template parameter for `LaunchConfig`, the maximum bound defaults to the default vector length for a given architecture, which may not be as large as the user wants. In CUDA, you will get a runtime failure at kernel launch if the inner loop size exceeds the `VecLen` template parameter, but with other architectures, for now, you get a silent wrong answer that will be very difficult to track down. 
 
-There are two ways to tell YAKL the inner loop size. You can pass `LaunchConfig<max_vector_length>()`, which will automatically set the inner loop size to `max_vector_length` for you. Or you can pass `LaunchConfig<max_vector_length().set_inner_size(actual_vector_length)` to `parallel_outer`, **making sure that actual_vector_length <= max_vector_length()*.
+There are two ways to tell YAKL the inner loop size. You can pass `LaunchConfig<max_vector_length>()`, which will automatically set the inner loop size to `max_vector_length` for you. Or you can pass `LaunchConfig<max_vector_length>().set_inner_size(actual_vector_length)` to `parallel_outer`, **making sure that actual_vector_length <= max_vector_length()*.
 
-The `InnerHandler` object you accept in the functor or lambda you pass to `parallel_outer` is needed for some of the backends. You will pass this object to all `inner` routines as you see in the example above.
+The `InnerHandler` object you accept in the functor or lambda you pass to `parallel_outer` is needed for some of the backends, and therefore, it must be used for all backends for portability. You will pass this object to all `inner` routines as you see in the example above.
 
 ## `parallel_inner`
 
@@ -116,6 +116,8 @@ As with `parallel_inner`, the user must pass an `InnerHandler` object. The lambd
 ## `fence_inner`
 
 The YAKL `inline void fence_inner( InnerHandler handler )` routine synchronizes threads within inner-level parallelism (CUDA "block" or OpenACC "vector"). This is equivalent to CUDA and HIP `__syncthreads()`, for intance.
+
+`fence_inner` *must* be nested within a `parallel_outer` call, and you will likely get errors if you attempt to call this outside a `parallel_outer` call for the GPU backends.
 
 ## Inner loop reductions
 

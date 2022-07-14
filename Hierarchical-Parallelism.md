@@ -1,4 +1,4 @@
-YAKL supports two-level hierarchical parallelism with `yakl::parallel_outer` and `yakl::parallel_inner`, `yakl::fence_inner`, and `yakl::single_inner`. Please be warned that the **syntax necessarily increases in complexity** with the choice of hierarchical parallelism. There are computational concerns that YAKL can no longer shield the user from as it can with vanilla `parallel_for`. Please see a small example below:
+YAKL supports two-level hierarchical parallelism with `yakl::parallel_outer`, `yakl::parallel_inner`, `yakl::fence_inner`, and `yakl::single_inner`. Please be warned that the **syntax necessarily increases in complexity** with the choice of hierarchical parallelism. There are computational concerns that YAKL can no longer shield the user from as it can with vanilla `parallel_for`. Please see a small example below:
 
 ```C++
 using yakl::c::parallel_outer;
@@ -16,12 +16,14 @@ parallel_outer( "blah" , Bounds<2>(ny,nx) , YAKL_LAMBDA (int j, int i, InnerHand
     w_velocity(j,i,nz+1) = 0;
   } , handler );
   fence_inner( handler );
+  // Compute momentum from velocity and pre-computed density
   parallel_inner( nz+2 , [&] (int k) {
     w_momentum(j,i,k) *= w_velocity(j,i,k) * density(j,i,k);
   } , handler );
-  fence_inner( handler );
 } , LaunchConfig<nz>() );
 ```
+
+Note that `parallel_outer` translates to simple for loops for a serial CPU backend, and it translates to OpenMP-threaded loops for the OpenMP CPU threading backend. `parallel_inner` translates to simple for loops for serial and OpenMP-threaded CPU backends, meaning it is *not* threaded for the OpenMP CPU threading backend. `fence_inner` does nothing for serial and OpenMP-threaded CPU backends.
 
 ## `parallel_outer`
 

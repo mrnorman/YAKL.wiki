@@ -18,7 +18,7 @@ parallel_outer( "blah" , Bounds<2>(ny,nx) , YAKL_LAMBDA (int j, int i, InnerHand
   fence_inner( handler );
   // Compute momentum from velocity and pre-computed density
   parallel_inner( nz+2 , [&] (int k) {
-    w_momentum(j,i,k) *= w_velocity(j,i,k) * density(j,i,k);
+    w_momentum(j,i,k) = w_velocity(j,i,k) * density(j,i,k);
   } , handler );
 } , LaunchConfig<nz>() );
 ```

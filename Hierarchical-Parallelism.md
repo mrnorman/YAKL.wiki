@@ -88,7 +88,7 @@ parallel_inner(Bounds<2>(nz,nvars), [&] (int k, int ll) {
 
 The object `handler` is an `InnerHandler` object passed into the lambda called by `parallel_outer`.
 
-**Important!!!**: Please use `[&]` to create your C++ lambda rather than `YAKL_LAMBDA`. This is already on the device, so a simple capture-by-reference lambda is what you need to use. Most backends will give compile-time warnings or errors if you attemt to use `YAKL_LAMBDA` to create the lambda expression passed to `parallel_inner`.
+**Important!!!**: Please use `[&]` to create your C++ lambda rather than `YAKL_LAMBDA`. This is already on the device, so a simple capture-by-reference lambda is what you need to use. Most backends will give compile-time warnings or errors if you attempt to use `YAKL_LAMBDA` to create the lambda expression passed to `parallel_inner`.
 
 As always, you can pass an integer type or a loop bound expression `{lower_bound,upper_bound,stride}` in place of a `Bounds` or `SimpleBounds` object.
 
@@ -115,7 +115,7 @@ As with `parallel_inner`, the user must pass an `InnerHandler` object. The lambd
 
 ## `fence_inner`
 
-The YAKL `inline void fence_inner( InnerHandler handler )` routine synchronizes threads within inner-level parallelism (CUDA "block" or OpenACC "vector"). This is equivalent to CUDA and HIP `__syncthreads()`, for intance.
+The YAKL `inline void fence_inner( InnerHandler handler )` routine synchronizes threads within inner-level parallelism (CUDA "block" or OpenACC "vector"). This is equivalent to CUDA and HIP `__syncthreads()`, for instance.
 
 `fence_inner` *must* be nested within a `parallel_outer` call, and you will likely get errors if you attempt to call this outside a `parallel_outer` call for the GPU backends.
 

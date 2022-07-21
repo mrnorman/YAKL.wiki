@@ -8,3 +8,8 @@ YAKL_SCOPE( data , ::data                ); // OR
 YAKL_SCOPE( data , my::name::space::data ); // OR
 YAKL_SCOPE( data , this->data            );
 ```
+
+## Every MPI task is writing to stdout
+
+Please add the CPP macro `-DHAVE_MPI` to the `YAKL_[ARCH]_FLAGS` CMake variable (or add it to the compiler flags in a regular makefile). Then, YAKL will only print to stdout from task 0.
+

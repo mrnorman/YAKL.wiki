@@ -31,6 +31,9 @@ I honestly don't know enough about what number concentration even is to make an 
 * Option 1: If we use Option 2 or 3 above, we might be able to force a physically meaningful number concentration
 * Option 2: Leave it alone and assume the changes in moist masses will lead to physically appropriate number concentrations
 
+
+## Is height coord causing problems with P3 and SHOC (e.g., work on pressure change)
+
 ## Meeting Information
 [Join Microsoft Teams Meeting](https://teams.microsoft.com/l/meetup-join/19%3ameeting_OWNiYmVjMDItZjg2NS00MDZlLWEzMTgtNmY1YTgzNTQ1MmQw%40thread.v2/0?context=%7b%22Tid%22%3a%22db3dbd43-4c4b-4544-9f8a-0553f9f5f25e%22%2c%22Oid%22%3a%2284b1d1e8-fcd2-42fd-b395-099db3cf2fa8%22%7d)
 

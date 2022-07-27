@@ -1,38 +1,20 @@
 ## Topics
 
-### GCM Moist Forcing in PAM == GCM column keeping CRM in similar state
-
-#### Conundrum 1: How to force moist mass
-* Because SAM uses moist static energy, GCM forcing of sam1mom can dump all moist mass into water vapor and force the CRM to reallocate it during the simulation.
-* PAM, however, uses temperature and moist masses.
-  - If you try to force PAM by dumping all moist mass into water vapor, you essentially are evaporating it out, which implies a commensurate cooling.
-  - Thus, you would have to dump all moist mass into water vapor **and** lower the forcing temperature appropriately
-  - And when forcing, you are constantly pumping in water vapor, which will force condensation + heating, and you're constantly cooling the mean profile.
-  - So there's this unphysical (in my opinion) "tug of war" between forcing condensation + heating and forcing cooling at the same time.
-  - The order of application would likely be:
-    1. Apply GCM forcing into an unphysical state
-    2. Then rely on micro to correct it into a physical state
-  - This **might** work, and we can try it, but it feels wrong.
-
-Here are some of our options:
-* Option 1:
-  - Do what was mentioned above: GCM forcing places PAM into an unrealistic state, and micro then corrects it each CRM physics time step
-* Option 2:
-  1. Dump the current GCM column moist mass into water vapor
-  2. Cool the column temperature appropriately
-  3. Apply P3 to the new GCM column to correct it and create an appropriate collection of vapor, liquid, ice, ice-rime mass
-  4. Force each of the moist masses separately
-* Option 3:
-  - Same as option 2, but omit steps (i) and (ii).
-
-#### Conundrum 2: How / Whether to force Number concentration (for liquid, ice) and Volume (for ice-rime)
-
-I honestly don't know enough about what number concentration even is to make an intelligent statement here, but I have a couple of sketches below:
-* Option 1: If we use Option 2 or 3 above, we might be able to force a physically meaningful number concentration
-* Option 2: Leave it alone and assume the changes in moist masses will lead to physically appropriate number concentrations
-
+### GCM Moist Forcing of PAM
+* Force the four P3 moist masses individually.
+* Do not force number concentration or ice-rime.
+* Try with and without a P3 adjustment of the GCM column state beforehand
 
 ## Is height coord causing problems with P3 and SHOC (e.g., work on pressure change)
+* Check total energy before and after kessler and P3 calls
+* You might need to scale Temperature by gamma (roughly 1.4)
+
+## TODO
+* Matt: Setup Fortran and C++-side GCM interface routines with a Fortran-based example driver
+* Matt: Setup PAM-ception MMF driver and try different GCM forcing options
+* Matt: Check total energy conservation in PAM for Kessler and P3 calls
+* Matt: Work on vertical efficiency in AWFL dycore
+* Walter: Work on E3SM-MMF integration of PAM
 
 ## Meeting Information
 [Join Microsoft Teams Meeting](https://teams.microsoft.com/l/meetup-join/19%3ameeting_OWNiYmVjMDItZjg2NS00MDZlLWEzMTgtNmY1YTgzNTQ1MmQw%40thread.v2/0?context=%7b%22Tid%22%3a%22db3dbd43-4c4b-4544-9f8a-0553f9f5f25e%22%2c%22Oid%22%3a%2284b1d1e8-fcd2-42fd-b395-099db3cf2fa8%22%7d)

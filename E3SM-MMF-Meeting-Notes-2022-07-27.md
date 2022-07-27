@@ -12,7 +12,7 @@
   - The order of application would likely be:
     1. Apply GCM forcing into an unphysical state
     2. Then rely on micro to correct it into a physical state
-  - This **might** work, and we can try it, but feel wrong.
+  - This **might** work, and we can try it, but it feels wrong.
 
 Here are some of our options:
 * Option 1:
@@ -25,7 +25,7 @@ Here are some of our options:
 * Option 3:
   - Same as option 2, but omit steps (i) and (ii).
 
-#### Conundrum 2: How / Whether to force Number concentrtion (for liquid, ice) and Volume (for ice-rime)
+#### Conundrum 2: How / Whether to force Number concentration (for liquid, ice) and Volume (for ice-rime)
 
 I honestly don't know enough about what number concentration even is to make an intelligent statement here, but I have a couple of sketches below:
 * Option 1: If we use Option 2 or 3 above, we might be able to force a physically meaningful number concentration

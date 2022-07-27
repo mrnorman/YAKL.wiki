@@ -1,6 +1,6 @@
 ## Topics
 
-### GCM Moist Forcing in PAM
+### GCM Moist Forcing in PAM == GCM column keeping CRM in similar state
 
 #### Conundrum 1: How to force moist mass
 * Because SAM uses moist static energy, GCM forcing of sam1mom can dump all moist mass into water vapor and force the CRM to reallocate it during the simulation.

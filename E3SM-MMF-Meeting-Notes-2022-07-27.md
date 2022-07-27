@@ -5,7 +5,7 @@
 * Do not force number concentration or ice-rime.
 * Try with and without a P3 adjustment of the GCM column state beforehand
 
-## Is height coord causing problems with P3 and SHOC (e.g., work on pressure change)
+## P3 and height-based vertical coordinates
 * Check total energy before and after kessler and P3 calls
 * You might need to scale Temperature by gamma (roughly 1.4)
 

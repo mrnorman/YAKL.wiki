@@ -13,3 +13,6 @@ YAKL_SCOPE( data , this->data            );
 
 Please add the CPP macro `-DHAVE_MPI` to the `YAKL_[ARCH]_FLAGS` CMake variable (or add it to the compiler flags in a regular makefile). Then, YAKL will only print to stdout from task 0.
 
+## CUDA has a long-standing bug where you cannot launch a `parallel_for` from a function that uses `std::enable_if`
+
+

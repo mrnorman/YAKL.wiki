@@ -13,7 +13,7 @@ Contributors:
 ## Example YAKL Usage
 For a self-contained example of how to use YAKL, please checkout the `cpp/` folder of the miniWeather repo
 * https://github.com/mrnorman/miniWeather
-* Particularly `miniWeather/cpp/miniWeather_mpi_parallelfor.cpp`
+* Particularly [miniWeather/cpp/miniWeather_mpi_parallelfor.cpp](https://github.com/mrnorman/miniWeather/blob/main/cpp/miniWeather_mpi_parallelfor.cpp)
 
 ## YAKL Documentation:
 * [Introduction and Overview](https://github.com/mrnorman/YAKL/wiki/Introduction-and-Overview)

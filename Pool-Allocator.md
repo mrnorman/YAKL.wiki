@@ -57,16 +57,3 @@ The heuristics below give you an option for how to simply manage errors by only 
 **Bisection search**: If step 1 succeeded, and if you have one `GATOR_INITIAL_MB` value for which you need to increase `GATOR_INITIAL_MB` and a higher value for which you need to decrease `GATOR_INITIAL_MB`, then try a [bisection search strategy](https://en.wikipedia.org/wiki/Bisection_method) to determine a value that works.
 
 **How do I know how many pools have been created?**: You can tell when pools are created by specifying `-DYAKL_VERBOSE_FILE`, which will dump out a verbose file per process recording each internal event inside YAKL as it occurs, including pool creation. `grep` for `Creating pool of` to determine how many pools have been created for a given MPI task.
-
-## Common Runtime Error Messages:
-
-**Your array is too large to fit in the existing pools or any added pools**:
-* There isn't enough room in the existing pool for your variable, and the variable allocation size is larger than `GATOR_GROW_MB`. 
-* Increasing `GATOR_INITIAL_MB` is your best bet. But, of course, do not set `GATOR_INITIAL_MB` to more memory than the GPU has available. Often a GPU that advertises, say 16GB, has a bit less than that available to you, so reduce the requested size a bit compared to the advertised memory limit.
-
-**You've run out of memory**
-* You've requested an allocation that cannot fit in existing pools, but adding a new pool failed because there isn't enough memory for it.
-* It's possible you're using your memory inefficiently because individual allocations are large compared to the size of the pool.
-* Again, your best bet here is to increase `GATOR_INITIAL_MB` given the caveats about available GPU memory mentioned above.
-* If increasing `GATOR_INITIAL_MB` does not work, then you should consider increasing your node count to decrease the per-GPU memory requirements.
-* Another options is to see if you can process one of your dimensions in smaller "chunks" to see if you can reduce the memory required at any given time.

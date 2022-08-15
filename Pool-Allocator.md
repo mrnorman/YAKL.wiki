@@ -42,3 +42,15 @@ The pool search and allocation algorithm is not the fastest, but it is as close 
 
 The pool is turned of for backends where the memory address space on the device is the same as that of the host. The reason is that OS calls to `malloc` and `free` typically have their own pool manager and are reasonably fast.
 
+## Common Runtime Error Messages:
+
+**Your array is too large to fit in the existing pools or any added pools**:
+* There isn't enough room in the existing pool for your variable, and the variable allocation size is larger than `GATOR_GROW_MB`. 
+* Increasing `GATOR_INITIAL_MB` is your best bet. But, of course, do not set `GATOR_INITIAL_MB` to more memory than the GPU has available. Often a GPU that advertises, say 16GB, has a bit less than that available to you, so reduce the requested size a bit compared to the advertised memory limit.
+
+**You've run out of memory**
+* You've requested an allocation that cannot fit in existing pools, but adding a new pool failed because there isn't enough memory for it.
+* It's possible you're using your memory inefficiently because individual allocations are large compared to the size of the pool.
+* Again, your best bet here is to increase `GATOR_INITIAL_MB` given the caveats about available GPU memory mentioned above.
+* If increasing `GATOR_INITIAL_MB` does not work, then you should consider increasing your node count to decrease the per-GPU memory requirements.
+* Another options is to see if you can process one of your dimensions in smaller "chunks" to see if you can reduce the memory required at any given time.

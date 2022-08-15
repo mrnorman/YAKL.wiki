@@ -23,10 +23,19 @@ YAKL has a pool allocator, "Gator", that is automatically turned on and used as 
 
 The thing about a pool allocator is that once your run out of memory in a given pool, you cannot resize the pool. That would invalidate the pointers you've handed out from the initial pool. Rather, you can only *add new pools*. Therefore, if the arrays you're allocating are "large", and size of individual pools is "small", you may find yourself in situations where no additional pool is large enough to host the size needed for that array. In those cases, YAKL will inform you that your initial pool size is too small. 
 
+## Controlling YAKL's pool with `yakl::init()`
+If you call `yakl::init()` with the optional `InitConfig()` parameter, you can specify the parameters of YAKL's memory pool during runtime. An example is below:
+```C++
+yakl::init( yakl::InitConfig().set_pool_enabled(true).set_pool_initial_mb(4096) );
+```
+Parameters set during `yakl::init()` will **always override environment variables**.
+
+## Controlling YAKL's pool with environment variables
 You control the behavior of Gator's pool management through the following environment variables:
 * `GATOR_INITIAL_MB`: The initial pool size in MB
 * `GATOR_GROW_MB`: The size of each new pool in MB once the initial pool is out of memory
 
+## More YAKL memory pool information
 YAKL's pool allocator is pretty informative and will try to let you know what to do if an issue occurs. Some features of Gator:
 * Fortran bindings for integer, integer(8), real, real(8), and logical
 * Fortran bindings for arrays of one to seven dimensions

@@ -40,8 +40,6 @@ YAKL's pool allocator is pretty informative and will try to let you know what to
 
 The pool search and allocation algorithm is not the fastest, but it is as close to optimal in terms of memory usage and fragmentation as you can get. The cost is typically fine because the cost of allocating data is overlapped with GPU kernel execution in most contexts. Regardless, the cost is still significantly less than most accelerator device calls to `malloc` and `free`.
 
-The pool is turned of for backends where the memory address space on the device is the same as that of the host. The reason is that OS calls to `malloc` and `free` typically have their own pool manager and are reasonably fast.
-
 ## Common Runtime Error Messages:
 
 **Your array is too large to fit in the existing pools or any added pools**:

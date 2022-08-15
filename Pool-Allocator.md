@@ -32,10 +32,14 @@ Parameters set during `yakl::init()` will **always override environment variable
 
 ## Controlling YAKL's pool with environment variables
 You control the behavior of Gator's pool management through the following environment variables:
-* `export GATOR_DISABLE=1`: Inform YAKL to disable the memory pool and call device allocation and deallocation every time. **Important**: If the user passes `InitConfig().set_pool_enabled(true)` to `yakl_init()`, then this environment variable is overridden, and the pool is still enabled.
-* `export GATOR_INITIAL_MB=[SIZE_IN_MB]`: The initial pool size in MB. This will be overridden if the passes `InitConfig().set_pool_initial_mb(...)` to `yakl::init()`.
-* `export GATOR_GROW_MB=[SIZE_IN_MB]`: The size of each new pool in MB once the initial pool is out of memory. This will be overridden if the passes `InitConfig().set_pool_grow_mb(...)` to `yakl::init()`.
-* `export GATOR_BLOCK_BYTES=[SIZE_IN_BYTES]`: The increment by which to allocate memory in the pool. This will be overridden if the passes `InitConfig().set_pool_block_bytes(...)` to `yakl::init()`.
+* `export GATOR_DISABLE=1`: Inform YAKL to disable the memory pool and call device allocation and deallocation every time.
+   - If the user passes `InitConfig().set_pool_enabled(true)` to `yakl_init()`, then this environment variable is overridden, and the pool is still enabled.
+* `export GATOR_INITIAL_MB=[SIZE_IN_MB]`: The initial pool size in MB.
+   - This will be overridden if the passes `InitConfig().set_pool_initial_mb(...)` to `yakl::init()`.
+* `export GATOR_GROW_MB=[SIZE_IN_MB]`: The size of each new pool in MB once the initial pool is out of memory.
+   - This will be overridden if the passes `InitConfig().set_pool_grow_mb(...)` to `yakl::init()`.
+* `export GATOR_BLOCK_BYTES=[SIZE_IN_BYTES]`: The increment by which to allocate memory in the pool.
+   - This will be overridden if the passes `InitConfig().set_pool_block_bytes(...)` to `yakl::init()`.
 
 ## More YAKL memory pool information
 YAKL's pool allocator is pretty informative and will try to let you know what to do if an issue occurs. Some features of Gator:

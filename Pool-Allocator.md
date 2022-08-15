@@ -54,7 +54,9 @@ The heuristics below give you an option for how to simply manage errors by only 
 3. If you've run out of GPU memory and **more than one pool has been created**, then you should increase `GATOR_INITIAL_MB`. This creates more room for the variables you could not fit.
 4. If none of this has helped, this means that step 1 only barely succeeded, and you're basically trying to use too much memory. Please follow the mitigation strategies in step 1.
 
-You can tell when pools are created by specifying `-DYAKL_VERBOSE_FILE`, which will dump out a verbose file per process recording each internal event inside YAKL as it occurs, including pool creation. `grep` for `Creating pool of` to determine how many pools have been created for a given MPI task.
+**Bisection search**: If step 1 succeeded, and if you have one `GATOR_INITIAL_MB` value for which you need to increase `GATOR_INITIAL_MB` and a higher value for which you need to decrease `GATOR_INITIAL_MB`, then try a [bisection search strategy](https://en.wikipedia.org/wiki/Bisection_method) to determine a value that works.
+
+**How do I know how many pools have been created?**: You can tell when pools are created by specifying `-DYAKL_VERBOSE_FILE`, which will dump out a verbose file per process recording each internal event inside YAKL as it occurs, including pool creation. `grep` for `Creating pool of` to determine how many pools have been created for a given MPI task.
 
 ## Common Runtime Error Messages:
 

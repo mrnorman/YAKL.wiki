@@ -43,15 +43,16 @@ The pool search and allocation algorithm is not the fastest, but it is as close 
 ## How to determine what to do in case of an error
 
 The heuristics below give you an option for how to simply manage errors by only changing `GATOR_INITIAL_MB`:
+1. Try `export GATOR_DISABLE=1` to disable the pool allocator, and see if the simulation succeeds. If so, then we have confidence that there is, at least, room on the device for the memory you are trying to allocate. If it fails, then you are using too much memory.
+   * If there are other modules in your code using GPU memory, consider deallocating that before running the current module.
+   * Consider using more nodes to decrease the amount of memory required per GPU.
+   * Consider executing one of your dimensions in "chunks" if that dimension is trivially parallel in order to reduce the overall memory requirements.
 1. If the error message says you cannot fit the variable in the current pools or in future pools, then you should increase `GATOR_INITIAL_MB`.
    * `GATOR_INITIAL_MB` **must** be larger than the size of the allocation given to you in the error message.
 2. If you've run out of device memory and **only one pool has been created**, then you should decrease `GATOR_INITIAL_MB`. The initial pool is requesting more memory than the device has available.
    * In particular, ensure `GATOR_INITIAL_MB` is not larger than the total amount of memory available on the device.
 3. If you've run out of GPU memory and **more than one pool has been created**, then you should increase `GATOR_INITIAL_MB`. This creates more room for the variables you could not fit.
-4. If none of this has helped, your simulation is simply using more memory than the device can allocate.
-   * If there are other modules in your code using GPU memory, consider deallocating that before running the current module.
-   * Consider using more nodes to decrease the amount of memory required per GPU.
-   * Consider executing one of your dimensions in "chunks" if that dimension is trivially parallel in order to reduce the overall memory requirements.
+4. If none of this has helped, this means that step 1 only barely succeeded, and you're basically trying to use too much memory. Please follow the mitigation strategies in step 1.
 
 You can tell when pools are created by specifying `-DYAKL_VERBOSE_FILE`, which will dump out a verbose file per process recording each internal event inside YAKL as it occurs, including pool creation. `grep` for `Creating pool of` to determine how many pools have been created for a given MPI task.
 

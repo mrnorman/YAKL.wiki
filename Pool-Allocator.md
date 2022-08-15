@@ -43,7 +43,7 @@ The pool search and allocation algorithm is not the fastest, but it is as close 
 ## How to determine what to do in case of an error
 
 The heuristics below give you an option for how to simply manage errors by only changing `GATOR_INITIAL_MB`:
-1. Try `export GATOR_DISABLE=1` to disable the pool allocator, and see if the simulation succeeds. If so, then we have confidence that there is, at least, room on the device for the memory you are trying to allocate. If it fails, then you are using too much memory.
+1. Try `export GATOR_DISABLE=1` to disable the pool allocator, and see if the simulation succeeds. If it succeeds, then we have confidence that there is, at least, room on the device for the memory you are trying to allocate. If it fails, then you are using too much memory, and you should follow one or more of the mitigation strategies in the sub-list below.
    * If there are other modules in your code using GPU memory, consider deallocating that before running the current module.
    * Consider using more nodes to decrease the amount of memory required per GPU.
    * Consider executing one of your dimensions in "chunks" if that dimension is trivially parallel in order to reduce the overall memory requirements.

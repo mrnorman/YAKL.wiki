@@ -61,13 +61,44 @@ The mitigation for this is to allow the user to pass as many or few columns as t
 
 ## 2. One big kernel, or many small kernels?
 
+The efficacy of pushing looping down the call stack (see the previous section) really boils down to the idea of "one big kernel" versus "many small kernels". There are pros and cons to each.
+
 ### 2.1 Pros and Cons of Hierarchical Parallelism
+
+First, if you choose "one big kernel" in climate and weather model physics, **and** you want to thread over the vertical dimension, you are almost certainly committing to "hierarchical parallelism". In this case, it is typically two-level parallelism with `ncol` being the coarser and outer-level looping; and `nlev` being the finer and inner-level looping. Ostensibly, this would thread `nlev` within a Streaming Multiprocessor (SM, basically a vector unit) on an Nvidia GPU, and it would thread `ncol` across multiple SMs in an embarrassingly parallel fashion.
+
+This requires that `nlev` be a GPU-friendly number -- often a multiple of 32.
+
+This also potentially increases complexity because **all** code in the giant kernel must be on the GPU with no exceptions. Many physics packages setup and use indirect addressing, like to perform output to `stdout` and `stderr`, and have loop-carried dependencies such as hydrostatic summation or radiation tendency calculations. These can be complex to deal with when you cannot fission the kernel or run anything on the host.
 
 ### 2.2 Register pressure
 
+Another con of one big kernel is that you typically have order 1K - 10K lines of code (some times more) in a single kernel. The higher the volume of code (the more lines of code) you have in a single kernel, the more registers the compiler typically needs to allocate. Registers are a highly limited resource on GPUs, leading to two issues:
+1. More registers means you can place fewer threads inside a single vector unit, which limits your ability to use the whole GPU (i.e., "occupancy")
+2. You typically end up "spilling" registers, which usually incurs a large performance penalty
+
+Thus, when registers used are large or when registers "spill", you typically see significantly reduced performance.
+
 ### 2.3 Launch Latencies
 
+On GPUs, kernels take a certain amount of time to "launch" (typically 5-20 microseconds, depending on the GPU architecture). Climate applications in particular have such a strong throughput constraint that they strong scale to the point that there is barely enough work to properly use a GPU. In these cases, kernel runtimes are frequently of the same order of launch latencies. Thus, launching many small kernels incurs many launch latency costs whereas launching one large kernel incurs very little launch latency cost.
+
+One **pro** of the "one big kernel" approach is that it significantly reduces the number of kernel launches, and therefore, it can significantly outperform the "many small kernels" approach in the highest strong scaling limits.
+
 ### 2.4 Debugging and Profiling
+
+Another potential issue with the "one big kernel" approach is that debugging and profiling can be challenging. If you get an invalid memory address in a kernel that is 10K lines long, it can be extremely difficult to determine where that error is occurring. Also, if the kernel performs very poorly, it can be very hard to determine why and which section of code (if it can be narrowed down to any particular section) is causing the problem.
+
+With many small kernels, you know which kernel is performing poorly, and you know which kernel gives an invalid memory address error. It makes it significantly easier to determine the source of the problem by automatically narrowing it down to a much smaller section of code.
+
+### 2.5 Mitigations and middle-ground
+
+Personally, I believe there is a somewhat optimal middleground between the two approaches.
+* Push the looping down the callstack first so that the hard work is already done of promoting variables to include an extra dimension
+* Port with many small kernels first to identify bugs and performance problems
+* Then merge kernels with few lines of code **until** you experience too much register pressure or register spillage
+
+I think this workflow will give the fastest results over different problem sizes per GPU, and it will help the debugging efforts of refactoring and porting.
 
 ## 3. Fortran + "X" or Portable C++?
 
@@ -88,6 +119,8 @@ The mitigation for this is to allow the user to pass as many or few columns as t
 #### 3.7.1 Unified Memory Pros and Cons
 
 #### 3.7.2 Asynchronous Execution and Launch Latencies
+
+### 3.8 Calling routines from kernels in Fortran + directives
 
 ## 4. Expose Vertical Looping or not?
 

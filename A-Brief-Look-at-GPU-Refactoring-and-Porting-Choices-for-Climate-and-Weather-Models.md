@@ -14,7 +14,7 @@
 
 ### 2.4 Debugging and Profiling
 
-## 3. Fortran + [OpenACC | OpenMP Offload] or Portable C++?
+## 3. Fortran + "X" or Portable C++?
 
 ### 3.1 Different C++ libraries
 
@@ -26,7 +26,13 @@
 
 ### 3.5 C++ subtleties
 
-### 3.6 Fortran subtleties
+### 3.6 Fortran directives compiler support
+
+### 3.7 In-language parallelism (e.g., "do concurrent")
+
+#### 3.7.1 Unified Memory Pros and Cons
+
+#### 3.7.2 Asynchronous Execution and Launch Latencies
 
 ## 4. Expose Vertical Looping or not?
 

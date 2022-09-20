@@ -1,6 +1,6 @@
 ## 1. To push looping down the callstack or not?
 
-Most existing physics packages and many dynamics packages are structured so that a loop over columns wraps around a number of subroutine calls, e.g.:
+Most existing physics packages and many dynamics packages are structured so that a loop over columns wraps around a number of subroutine calls, e.g.: 
 
 ```Fortran
 do icol = 1 , ncol
@@ -152,9 +152,15 @@ Keep in mind also that portable C++ has many restrictions from the overall C++ l
 
 ### 3.7 In-language parallelism (e.g., "do concurrent")
 
+There are some considerations regarding using in-language standards-based parallelism approaches like `do concurrent` in the latest Fortran standard. These are very attractive options because they are part of the language standard itself, but they do h
+
 #### 3.7.1 Unified Memory Pros and Cons
 
 #### 3.7.2 Asynchronous Execution and Launch Latencies
+
+#### 3.7.3 Hierarchical parallelism
+
+#### 3.7.4 Timeline for support
 
 ### 3.8 Calling routines from kernels in Fortran + directives
 

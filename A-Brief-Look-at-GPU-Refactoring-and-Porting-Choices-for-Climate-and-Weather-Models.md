@@ -132,14 +132,15 @@ This section is YAKL-specific. Some Fortran codes allocate and deallocate freque
 
 ### 3.5 C++ subtleties
 
-Again, C++ is hardly a salvation from dealing with complex issues. There are benefits over Fortran, but there are also subtle issues that can arise in C++. I will list the main ones below and the resolutions to these issues:
+Again, C++ is not a salvation from dealing with complex issues. There are benefits over Fortran and detriments with respect to Fortran, but there are also subtle issues that can arise in C++. I will list the main ones below and the resolutions to these issues:
 1. C++ lambdas do not automatically capture variables by value when they are out of local scope.
    * Out-of-local-scope variables are captured by reference (i.e., a **CPU** reference), which will lead to invalid memory addressing. This happens when using data from your own class in a kernel (i.e., `this->var`), data from global scope (i.e. `::var`), and data from namespace scope (i.e., `mynamespace::var`).
    * **RESOLUTION**: YAKL has a `YAKL_SCOPE()` macro that pulls that variable into local scope so that you can use it in a kernel.
 2. Calling C++ routines from your own class or using data members from your own class from inside a GPU kernel.
    * Any time you call a routine from your own class or use a data member from your own class, you implicitly use the `this->` reference, which is (in general) invalid on the GPU.
    * **RESOLUTION**:
-      1. asdf
+      1. All class member functions decorated with `YAKL_INLINE` **must** be declared as `static` so that it inherently has no `this->` pointer since it belongs to the class itself, not an object of the class.
+3. You cannot use many `std::` objects and functions on the GPU. This includes things like `std::list` and `std::vector`. So you need to be aware of this and careful. All `std::` functions that are `constexpr` can be used, since they are done at compile time (e.g. `std::is_same` or `std::enable_if`).
 
 ### 3.6 Fortran directives compiler support
 

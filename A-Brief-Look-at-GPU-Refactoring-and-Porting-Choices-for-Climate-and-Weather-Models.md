@@ -102,15 +102,44 @@ I think this workflow will give the fastest results over different problem sizes
 
 ## 3. Fortran + "X" or Portable C++?
 
+These are certainly not the only choices for a scientific GPU developer, but they are the most common. Fortran + "X" (where X is OpenACC, OpenMP target offload, or `do concurrent`) allows the code to remain in Fortran, which is desirable for domain-oriented scientists on many projects. 
+
+I cannot stress enough that I don't believe there is a perfect solution to productivity and performance regarding this question. The choice will differ project-by-project, so I want to present the pros and cons of each.
+
 ### 3.1 Different C++ libraries
+
+C++ portability libraries are just C++ libraries with vendor code hidden underneath for different hardware backends. It's not a C++ language extension -- just vanilla C++. For more information, please see https://github.com/mrnorman/YAKL/wiki/CPlusPlus-Performance-Portability-For-OpenACC-and-OpenMP-Folks
+
+The libraries I'm most familiar with are (https://github.com/kokkos/kokkos/)[Kokkos] and (https://github.com/mrnorman/YAKL)[YAKL]. They each have "owned" multi-dimensional arrays, `parallel_for` kernel launchers for fully independent thread execution, parallel reductions, and data movement routines.
+* YAKL: YAKL has Fortran-style multi-dimensional arrays and looping, a limited Fortran intrinsics library, and an automatically used pool allocator for efficient frequent allocations and deallocations with Fortran hooks.
+* Kokkos: Kokkos doesn't have YAKL's Fortran behavior capabilities, but it has a lot more access to more detailed GPU hardware aspects like `shared` memory, and it has a larger ecosystem of products as well. Kokkos is a much larger development effort.
+
+If your project does not desire Fortran-like behavior in the resulting user-level code, and it does not do frequent allocations and deallocations, then Kokkos is the better library of choice. 
 
 ### 3.2 Ability to handle complex data structures
 
+C++ is more pedantic regarding how its data structures are laid out in memory and how they behave in a large number of situations. Fortran is not pedantic about this. For this reason, using `class` and `struct` objects in GPU code in C++ is significantly better supported overall than you will experience in Fortran. In C++, the user has complete control and understanding of how classes, class members, and class methods behave on the CPU and GPU. The user can manually create constructors, move and copy constructors, and a destructor to make the class behave however they wish.
+
+In general, for non-Nvidia hardware and for non-Nvidia compilers, you need to avoid using `%` inside your GPU kernels or directives. This means kernels and data movement statements need to be shielded from classes, type-bound procedures, and sometimes even pointers. For this reason, many projects choose to isolate their Fortran GPU kernel code into a more Fortran 90 style without these newer data structure features.
+
 ### 3.3 Array indexing safety
+
+In Fortran, you're allowed to override the bounds of an array being passed into subroutines. It also does not pass array lower bounds. This means that array index checking is not entirely reliable in a Fortran code. In portable C++ (at least Kokkos and YAKL, but probably the others too), all array metadata is attached to the object itself. Therefore, you cannot implicitly redimension or reshape arrays. This means array index checking is more reliable in portable C++ libraries. You do lose some of the convenience you have in Fortran, such as implied slicing and reshaping at subroutine interfaces, but in exchange for the inconvenience, you get guaranteed safety.
 
 ### 3.4 Allocating frequently during runtime and pool allocation
 
+This section is YAKL-specific. Some Fortran codes allocate and deallocate frequently during runtime. YAKL automatically uses a pool allocator for all device allocations, which significantly reduces the cost of allocation and deallocation in C++ YAKL code. In Fortran, in general, one will pay a large penalty for allocations and deallocations during runtime.
+
 ### 3.5 C++ subtleties
+
+Again, C++ is hardly a salvation from dealing with complex issues. There are benefits over Fortran, but there are also subtle issues that can arise in C++. I will list the main ones below and the resolutions to these issues:
+1. C++ lambdas do not automatically capture variables by value when they are out of local scope.
+   * Out-of-local-scope variables are captured by reference (i.e., a **CPU** reference), which will lead to invalid memory addressing. This happens when using data from your own class in a kernel (i.e., `this->var`), data from global scope (i.e. `::var`), and data from namespace scope (i.e., `mynamespace::var`).
+   * **RESOLUTION**: YAKL has a `YAKL_SCOPE()` macro that pulls that variable into local scope so that you can use it in a kernel.
+2. Calling C++ routines from your own class or using data members from your own class from inside a GPU kernel.
+   * Any time you call a routine from your own class or use a data member from your own class, you implicitly use the `this->` reference, which is (in general) invalid on the GPU.
+   * **RESOLUTION**:
+      1. asdf
 
 ### 3.6 Fortran directives compiler support
 
@@ -128,3 +157,6 @@ I think this workflow will give the fastest results over different problem sizes
 
 ### 4.2 Encountering and handling loop-caried dependencies
 
+## 5. A Possible Pattern for Refactoring Fortran code to C++
+
+Maintaining both Fortran and C++ codes (Fortran for CPU, C++ for GPU). Test for answer differences between the two, and mirror them when required. 

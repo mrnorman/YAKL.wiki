@@ -144,6 +144,12 @@ Again, C++ is not a salvation from dealing with complex issues. There are benefi
 
 ### 3.6 Fortran directives compiler support
 
+Not all Fortran compilers support all directives, and their levels of support differ widely. The Nvidia compiler appears to have the most robust implementation of OpenACC and OpenMP target offload for Nvidia hardware. For non-Nvidia hardware, you'll need to use Cray or GNU for OpenACC; and Cray, GNU, or Intel for OpenMP target offload. GNU's performance is currently lagging a bit for OpenACC and signficantly for OpenMP target offload. Cray and GNU do not support all parts of the OpenACC standard. OpenMP target offload appears to be the more widely supported standard in the future.
+
+You may also find, particularly in the presence of modern Fortran, that different compilers have different abilities to handle modern constructions, which also informs portability.
+
+Keep in mind also that portable C++ has many restrictions from the overall C++ language, but regarding using `class` and `struct` objects in GPU code, C++ overall has much more reliable support.
+
 ### 3.7 In-language parallelism (e.g., "do concurrent")
 
 #### 3.7.1 Unified Memory Pros and Cons

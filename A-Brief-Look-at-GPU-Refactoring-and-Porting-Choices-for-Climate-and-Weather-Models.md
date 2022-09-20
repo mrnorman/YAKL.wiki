@@ -144,23 +144,33 @@ Again, C++ is not a salvation from dealing with complex issues. There are benefi
 
 ### 3.6 Fortran directives compiler support
 
-Not all Fortran compilers support all directives, and their levels of support differ widely. The Nvidia compiler appears to have the most robust implementation of OpenACC and OpenMP target offload for Nvidia hardware. For non-Nvidia hardware, you'll need to use Cray or GNU for OpenACC; and Cray, GNU, or Intel for OpenMP target offload. GNU's performance is currently lagging a bit for OpenACC and signficantly for OpenMP target offload. Cray and GNU do not support all parts of the OpenACC standard. OpenMP target offload appears to be the more widely supported standard in the future.
+Not all Fortran compilers support all directives, and their levels of support can differ widely. The Nvidia compiler appears to have the most robust implementation of OpenACC and OpenMP target offload for Nvidia hardware. For non-Nvidia hardware, you'll need to use Cray or GNU for OpenACC; and Cray, GNU, or Intel for OpenMP target offload. GNU's performance is currently lagging a bit for OpenACC and signficantly for OpenMP target offload. Cray and GNU do not support all parts of the OpenACC standard. OpenMP target offload appears to be the more widely supported standard in the future.
 
 You may also find, particularly in the presence of modern Fortran, that different compilers have different abilities to handle modern constructions, which also informs portability.
 
-Keep in mind also that portable C++ has many restrictions from the overall C++ language, but regarding using `class` and `struct` objects in GPU code, C++ overall has much more reliable support.
+If choosing to use Fortran + OpenMP target offload, you'll likely want to avoid use of modern constructs in the kernel code, and you'll need to be prepared for different compilers to have different definitions of where `simd`, `parallel for` and `target teams distribute` parallelism land on different accelerator devices. 
 
 ### 3.7 In-language parallelism (e.g., "do concurrent")
 
-There are some considerations regarding using in-language standards-based parallelism approaches like `do concurrent` in the latest Fortran standard. These are very attractive options because they are part of the language standard itself, but they do h
+There are some considerations regarding using in-language standards-based parallelism approaches like `do concurrent` in the latest Fortran standard. These are very attractive options because they are part of the language standard itself, but they do have some limitations.
 
 #### 3.7.1 Unified Memory Pros and Cons
 
+Because `do concurrent` does not have information about separate memory address spaces, it basically relies on some form of Unified Memory. This can cause performance issues because there are many contexts when memory is paged to the device on-demand -- meaning the memory isn't paged to the device until it is requested by a kernel, which leads to large latency costs. If the data is used continuously on the device, this happens less often, though. So the performance penalty is application dependent; i.e., apps that shuffle data between host and device frequently will incur larger costs.
+
 #### 3.7.2 Asynchronous Execution and Launch Latencies
+
+Another issue with `do concurrent` is that it has no asynchronous semantics (i.e., asynchronous kernel launches and / or streams). For situations with significant amounts of threading or kernels with many lines of code (where kernel runtime is much greater than launch latencies), this is not a problem. But for situations with very little threading, being able to hide launch latencies with asynchronous kernel launches can be very imporant. This is a situation inevitably encountered in climate and often encountered in weather.
 
 #### 3.7.3 Hierarchical parallelism
 
+If you favor a hierarchical parallelism approach, the Fortran standard has no statements on where nested `do concurrent` loops would land on an accelerator device (just as OpenMP does not either). To be fair, OpenACC does not either, but most if not all compilers place gang looping over SMs and worker and vector looping within SMs. 
+
 #### 3.7.4 Timeline for support
+
+Another issue is the timeline for supporting `do concurrent` constructs for accelerator kernel launching. Currently, the only compiler I'm aware of that supports it is Nvidia compilers on Nvidia hardware. 
+
+Further, reduction constructs are not currently in the standard and are waiting to be accepted in a future standard. 
 
 ### 3.8 Calling routines from kernels in Fortran + directives
 

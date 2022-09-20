@@ -174,12 +174,18 @@ Further, reduction constructs are not currently in the standard and are waiting 
 
 ### 3.8 Calling routines from kernels in Fortran + directives
 
+Another potential issue with Fortran + directives is that (for reasons I'm not entirely sure of), calling routines from kernels remains a highly buggy feature of implementations of the OpenACC and OpenMP target offload standards. This is something to be aware of especially when using the "one large kernel" approach.
+
 ## 4. Expose Vertical Looping or not?
+
+Another question is whether one should expose vertical looping as a parallel dimension. Many modeling centers choose not to do this because of the complexity of dealing with vertical loop-carried dependencies / race conditions, which are numerous in model physics packages. There are costs to not exposing the vertical looping as parallel looping, though.
 
 ### 4.1 Throughput requirements and strong scaling 
 
+Climate throughput requirements are so fast that you basically have no choice when running hi-res simulations at 5 Simulated Years Per wallclock Day (SYPD) or faster. These models must be strong scaled significantly to achieve these throughputs for hi-res grids (i.e., less than 50km); and there is so little column looping available per GPU that you need vertical looping.
+
+Weather models have slower throughput requirements, and they might be able to get away without parallelizing the vertical dimension, but as they increase model resolution, the number of columns available per GPU will decrease -- meaning they will likely end up in the same place climate is in now.
+
 ### 4.2 Encountering and handling loop-caried dependencies
 
-## 5. A Possible Pattern for Refactoring Fortran code to C++
-
-Maintaining both Fortran and C++ codes (Fortran for CPU, C++ for GPU). Test for answer differences between the two, and mirror them when required. 
+It takes some significant effort to expose vertical looping as a parallel dimension because most physics packages have algorithmic dependencies in the vertical dimension. Radiation tendency calculations and hydrostatic summations, for instance, require prefix sums. There are many surface-level fields that need atomic accesses. Identifying these and handling these takes extra care that the user could otherwise ignore when not parallelizing the vertical dimension. 

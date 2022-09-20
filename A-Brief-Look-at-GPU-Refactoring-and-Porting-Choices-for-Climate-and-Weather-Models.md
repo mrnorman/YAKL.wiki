@@ -178,6 +178,12 @@ Another potential issue with Fortran + directives is that (for reasons I'm not e
 
 Calling routines from kernels in C++ is much simpler because they are nearly universally inlined, which Fortran compilers typically do not do.
 
+### 3.8 C++ **CPU** performance can be poor
+
+On the **GPU**, performance is typically about the same between C++ and Fortran + "X". As a general statement, though, C++ code will be slower on the **CPU** than Fortran code. How much so depends on the compiler, hardware, compiler flags, and Fortran style. For instance, when using `-Ofast`, Fortran can be significantly faster (1.5-2x), but when using `-O3`, they are often much closer together. Further, with `-O3` and Fortran code that allocates frequently during runtime, C++ CPU performance is often the same or a bit faster. Compilers differ widely in performance on the CPU for both Fortran and C++.
+
+Without significant packing and vectorization effort on the C++ code (which often makes it much less readable), you should expect C++ performance to be slower than Fortran on the CPU and about the same on the GPU
+
 ### 3.9 Mitigations and middle ground
 
 Recall that there are a number of C++ portability libraries available. For instance, YAKL can produce user-level code that maintains Fortran's look and feel to a great deal. This can reduce time for porting as well as bug potential. Further, it can increase the chances that domain scientists will feel comfortable reading and innovating the ported codebase. The C++ code could be run for GPU simulations, and the Fortran code could be run for CPU simulations. These can be kept up to date with one another with unit testing to determine when a change is made in one and not the other, causing the codes to diverge.

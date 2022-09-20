@@ -176,6 +176,14 @@ Further, reduction constructs are not currently in the standard and are waiting 
 
 Another potential issue with Fortran + directives is that (for reasons I'm not entirely sure of), calling routines from kernels remains a highly buggy feature of implementations of the OpenACC and OpenMP target offload standards. This is something to be aware of especially when using the "one large kernel" approach.
 
+Calling routines from kernels in C++ is much simpler because they are nearly universally inlined, which Fortran compilers typically do not do.
+
+### 3.9 Mitigations and middle ground
+
+Recall that there are a number of C++ portability libraries available. For instance, YAKL can produce user-level code that maintains Fortran's look and feel to a great deal. This can reduce time for porting as well as bug potential. Further, it can increase the chances that domain scientists will feel comfortable reading and innovating the ported codebase. The C++ code could be run for GPU simulations, and the Fortran code could be run for CPU simulations. These can be kept up to date with one another with unit testing to determine when a change is made in one and not the other, causing the codes to diverge.
+
+There are also projects that port to a more extensive library like Kokkos without the look and feel of Fortran, and while some might consider that code less readable, they can still keep it up to date with the original Fortran code with unit testing. 
+
 ## 4. Expose Vertical Looping or not?
 
 Another question is whether one should expose vertical looping as a parallel dimension. Many modeling centers choose not to do this because of the complexity of dealing with vertical loop-carried dependencies / race conditions, which are numerous in model physics packages. There are costs to not exposing the vertical looping as parallel looping, though.

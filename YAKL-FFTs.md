@@ -18,9 +18,6 @@ int ny_trans = ny % 2 == 0 ? ny+2 : ny+1;
 int nx_trans = nx % 2 == 0 ? nx+2 : nx+1;
 Array<float,3,memDevice,styleC> data("data",nz,ny_trans,nx_trans);
 
-// Initialize data in the array with some meaningful data
-//   like momentum divergence for an incompressible solver using cyclic reduction
-
 RealFFT<float> fft_y;  // You need a separate FFT object for *each dimension you plan to transform*
 RealFFT<float> fft_x;  // Even if the dimensions are the same size, the batching strategy is different
 // init(Array const &arr, int tr_dim, int tr_size);
@@ -40,6 +37,12 @@ fft_x.init(data , 2 , nx );
 fft_y.init(data , 1 , ny );
 
 
+// Initialize data in the array with some meaningful data
+//   like momentum divergence for an incompressible solver using cyclic reduction
+// Keep in mind you do not need to initialize any data in the array before calling init().
+// init() only uses the size of the other dimensions to create a batching strategy.
+
+
 // Perform the in-place forward transform, overwriting the array's original data
 // forward_real( Array &arr , int tr_dim = -1 , int tr_size = -1 )
 //  Allocation and initialization of temporary data is only performed if you did not call init()
@@ -50,6 +53,7 @@ fft_y.init(data , 1 , ny );
 //   then you do not need to specify these optional parameters.
 // This will transform N real values into either (N+1)/2 or (N+2)/2 complex numbers in interleaved
 //   format if N is odd or even, respectively.
+// The one or two extra elements of space needed for the forward transform are not used by this routine.
 fft_x.forward_real( data );  // Batched over y and z dimensions
 fft_y.forward_real( data );  // Batched over x and z dimensions
 
@@ -64,6 +68,9 @@ fft_y.forward_real( data );  // Batched over x and z dimensions
 // This will transform the appropriate number of interleaved complex numbers into N real values.
 fft_y.inverse_real( data );  // Batched over x and z dimensions
 fft_x.inverse_real( data );  // Batched over y and z dimensions
+
+// IMPORTANT: After the inverse transform, the extra one or two elements used for holding
+//   complex data for the forward transform is undefined and must not be used.
 
 // Do fancy stuff in physical space
 ```

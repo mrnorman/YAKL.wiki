@@ -33,6 +33,7 @@ For a self-contained example of how to use YAKL, please checkout the `cpp/` fold
 * [`Gator`: YAKL's pool allocator](https://github.com/mrnorman/YAKL/wiki/Pool-Allocator)
 * [YAKL Timers](https://github.com/mrnorman/YAKL/wiki/YAKL-Timers)
 * [Thread-Private Data](https://github.com/mrnorman/YAKL/wiki/Thread-Private-Data)
+* [YAKL FFTs](https://github.com/mrnorman/YAKL/wiki/YAKL-FFTs)
 * [Asynchronicity in YAKL](https://github.com/mrnorman/YAKL/wiki/Asynchronicity-in-YAKL)
 * [Floating point determinism / bitwise reproducibility with YAKL](https://github.com/mrnorman/YAKL/wiki/Floating-point-determinism---bitwise-reproducibility)
 * [Hierarchical Parallelism](https://github.com/mrnorman/YAKL/wiki/Hierarchical-Parallelism)

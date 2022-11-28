@@ -18,6 +18,14 @@ It really is best not to try to use YAKL and another portability framework in th
 
 The `ArrayIR` class, which has no c++ portability library dependencies allows users to pass Arrays between portability libraries without forcing them to directly interact in a build system.
 
+API documentation:
+* [`ArrayIR` namespace](https://mrnorman.github.io/yakl_api/html/namespaceArrayIR.html)
+* [`ArrayIR` class](https://mrnorman.github.io/yakl_api/html/classArrayIR_1_1ArrayIR.html)
+* [`yakl::CArray::create_ArrayIR()`](https://mrnorman.github.io/yakl_api/html/classyakl_1_1Array_3_01T_00_01rank_00_01myMem_00_01styleC_01_4.html#a4365b4cfec4b99335a9e8f30b163d197)
+* [`yakl::CArray::CArray(ArrayIR::ArrayIR)`](https://mrnorman.github.io/yakl_api/html/classyakl_1_1Array_3_01T_00_01rank_00_01myMem_00_01styleC_01_4.html#a682cb1b364b39ad569789b821d22df35)
+* [`yakl::FArray::create_ArrayIR()`](https://mrnorman.github.io/yakl_api/html/classyakl_1_1Array_3_01T_00_01rank_00_01myMem_00_01styleFortran_01_4.html#af04834d0afbfd29569ac88f6603f1789)
+* [`yakl::FArray::CArray(ArrayIR::ArrayIR)`](https://mrnorman.github.io/yakl_api/html/classyakl_1_1Array_3_01T_00_01rank_00_01myMem_00_01styleFortran_01_4.html#a93689f314a6b993019fa55e7b43e9317)
+
 ## Other interoperability issues
 
 YAKL `parallel_for` launchers can use Kokkos `View` objects, and Kokkos `parallel_for` and `parallel_reduce` launchers can use YAKL `Array` objects.

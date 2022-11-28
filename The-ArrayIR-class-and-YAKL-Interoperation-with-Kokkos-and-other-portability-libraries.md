@@ -1,4 +1,7 @@
 ## The `ArrayIR` class
+
+Please see the following page for full API documentation of `ArrayIR`: https://mrnorman.github.io/yakl_api/html/namespaceArrayIR.html
+
 In the file `YAKL/external/ArrayIR.h`, you'll find an `ArrayIR` namespace and class that have no dependencies on YAKL or any other portability library. It provides an "intermediate representation" of any portable library's multi-dimensional array object. It contains a data type and rank (both template parameters) as well as:
 1. A data pointer
 2. A set of dimension sizes represented as a `std::array<size_t,rank>` with the right-most varying the fastest (C-style)

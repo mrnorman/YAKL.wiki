@@ -38,7 +38,7 @@ For a self-contained example of how to use YAKL, please checkout the `cpp/` fold
 * [Floating point determinism / bitwise reproducibility with YAKL](https://github.com/mrnorman/YAKL/wiki/Floating-point-determinism---bitwise-reproducibility)
 * [Hierarchical Parallelism](https://github.com/mrnorman/YAKL/wiki/Hierarchical-Parallelism)
 * [Improving Readability with `typedef`, `using`, and `auto`](https://github.com/mrnorman/YAKL/wiki/Readability-with-%22auto%22,-%22typedef%22,-and-%22using%22)
-* [YAKL Interoperability with Kokkos](https://github.com/mrnorman/YAKL/wiki/YAKL-Interoperation-with-Kokkos)
+* [The ArrayIR class and YAKL Interoperation with Kokkos and other portability libraries](https://github.com/mrnorman/YAKL/wiki/The-ArrayIR-class-and-YAKL-Interoperation-with-Kokkos-and-other-portability-libraries)
 * [Moving Data Between Host and Device Memory](https://github.com/mrnorman/YAKL/wiki/Moving-Data-Between-Host-and-Device-Memory)
 * [Can I Use Runtime-Sized Arrays on the Stack Inside Kernels?](https://github.com/mrnorman/YAKL/wiki/Can-I-use-runtime-sized-stack-arrays-inside-kernels%3F)
 * [YAKL Debugging Tips](https://github.com/mrnorman/YAKL/wiki/YAKL-Debugging-Tips)

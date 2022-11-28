@@ -25,7 +25,6 @@ You can use YAKL `SArray` and `FSArray` objects inside Kokkos `parallel_for` lau
 
 YAKL and Kokkos `fence()` operations are pretty much equivalent and can be used in either framework.
 
-YAKL's `YAKL_INLINE` is similar (likely equivalent) to Kokkos's `KOKKOS_INLINE_FUNCTION`.
+YAKL's `YAKL_INLINE` is similar to Kokkos's `KOKKOS_INLINE_FUNCTION`.
 
-YAKL's `YAKL_LAMBDA` is similar to the Kokkos `KOKKOS_LAMBDA`, but there are important differences:
-* In CUDA, YAKL specifies `#define YAKL_LAMBDA [=] __device__`, whereas Kokkos specifies `#define KOKKOS_LAMBDA [=] __host__ __device__`. YAKL differs here because of issues with calling atomics, which are only `__device__` functions in the hardware supported API. This will be a problem if trying to run `YAKL_LAMBDA` functions on the host, but that situation seems unlikely because explicitly creating a `YAKL_INLINE` function would seemingly suffice better in that case.
+YAKL's `YAKL_LAMBDA` is similar to the Kokkos `KOKKOS_LAMBDA`

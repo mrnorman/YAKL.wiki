@@ -18,8 +18,8 @@ int ny_trans = ny % 2 == 0 ? ny+2 : ny+1;
 int nx_trans = nx % 2 == 0 ? nx+2 : nx+1;
 Array<float,3,memDevice,styleC> data("data",nz,ny_trans,nx_trans);
 
-RealFFT<float> fft_y;  // You need a separate FFT object for *each dimension you plan to transform*
-RealFFT<float> fft_x;  // Even if the dimensions are the same size, the batching strategy is different
+RealFFT1D<float> fft_y;  // You need a separate FFT object for *each dimension you plan to transform*
+RealFFT1D<float> fft_x;  // Even if the dimensions are the same size, the batching strategy is different
 // init(Array const &arr, int tr_dim, int tr_size);
 // This allocates and initializes temporary storage and data you need like twiddle and Chirp factors
 // This routine is optional. If you don't call init(), then you must pass the

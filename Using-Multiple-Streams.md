@@ -57,6 +57,26 @@ You need to pass `-DYAKL_ENABLE_STREAMS` to the compiler flags CPP macro definit
 
 ## **IMPORTANT**: Pool allocator and streams
 
-When using streams with the pool allocator enabled (which it is by default), you need to remember that the pool allocator is non-blocking and shared among all streams. Therefore, if you **allocate and deallocate during runtime while multiple streams are active**, you may run into pointer aliasing issues between your streams. For instance:
+When using streams with the pool allocator enabled (which it is by default), you need to remember that the pool allocator is non-blocking and shared among all streams. Therefore, if you **allocate and deallocate during runtime while multiple streams are active**, you may run into pointer aliasing issues between your streams. For instance, the following sequence can cause a problem:
 
+* Launch kernel that uses array `a` in `stream1`
+* Deallocate `a`
+* Allocate `b` // At this point, `b` **might** have the same pointer as `a`
+* Launch kernel that uses `b` in `stream2`
 
+The kernel in `stream2` can run at the same time as the kernel in `stream1`, and `b` can have the same or overlapping underlying pointer as `a`. This means you can have a race condition between the two kernels. To overcome this possibility, if you allocate and deallocate during runtime with multiple streams active, you need to register which streams a given array is used in **before you deallocate it**. You can do this after the variable is created with `a.add_stream_dependency(stream1);`. This way, `a` won't be released from the pool until all work in `stream1` is completed up to the point that you deallocate `a`. Therefore, its pointer cannot alias with another variable until its actually done being used.
+
+```C++
+auto stream1 = yakl::create_stream();
+auto stream2 = yakl::create_stream();
+yakl::Array<float,1> a("a",1024);
+yakl::parallel_for( YAKL_AUTO_LABEL() , nx , YAKL_LAMBDA (int i) { a(i) = 1.; } ,
+                    yakl::DefaultLaunchConfig.set_stream(stream1) );
+a.add_stream_dependency( stream1 );
+a.deallocate();
+yakl::Array<float,1> b("b",1024);  // "b" cannot alias "a" while the previous kernel still runs
+yakl::parallel_for( YAKL_AUTO_LABEL() , nx , YAKL_LAMBDA (int i) { b(i) = 2.; } ,
+                    yakl::DefaultLaunchConfig.set_stream(stream2) );
+```
+
+In the previous example without the line `a.add_stream_dependency(stream1)`, the result after the second kernel is indeterminant due to a race condition due to `b` possibly aliasing `a`.

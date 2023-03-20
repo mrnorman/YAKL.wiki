@@ -80,7 +80,9 @@ a.add_stream_dependency( stream1 );
 //    Therefore, the data "a" points to cannot be aliased until all previous streams using "a"
 //    complete.
 a.deallocate();
-yakl::Array<float,1> b("b",1024);  // "b" cannot alias "a" while the previous kernel still runs
+// We can now safely allocate "b" because we know it cannot alias any part of "a" while "a"
+//    is still being used.
+yakl::Array<float,1> b("b",1024);
 yakl::parallel_for( YAKL_AUTO_LABEL() , nx , YAKL_LAMBDA (int i) { b(i) = 2.; } ,
                     yakl::DefaultLaunchConfig.set_stream(stream2) );
 ```

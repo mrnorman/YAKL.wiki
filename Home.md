@@ -32,6 +32,7 @@ For a self-contained example of how to use YAKL, please checkout the `cpp/` fold
 * [Fortran - C++ Interoperability with YAKL](https://github.com/mrnorman/YAKL/wiki/Fortran-and-C-Plus-Plus-Interoperability-with-YAKL)
 * [`Gator`: YAKL's pool allocator](https://github.com/mrnorman/YAKL/wiki/Pool-Allocator)
 * [YAKL Timers](https://github.com/mrnorman/YAKL/wiki/YAKL-Timers)
+* [Using Multiple Streams in YAKL](https://github.com/mrnorman/YAKL/wiki/Using-Multiple-Streams)
 * [Thread-Private Data](https://github.com/mrnorman/YAKL/wiki/Thread-Private-Data)
 * [YAKL FFTs](https://github.com/mrnorman/YAKL/wiki/YAKL-FFTs)
 * [Asynchronicity in YAKL](https://github.com/mrnorman/YAKL/wiki/Asynchronicity-in-YAKL)

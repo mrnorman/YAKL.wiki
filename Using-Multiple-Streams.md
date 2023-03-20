@@ -28,7 +28,18 @@ All stream objects default to the "default stream" when the stream is created. U
 
 ## Stream Events
 
+There are times when you need to have streams synchronize on certain parts of the workflow. This is where `Event` objects come in. You can create an `Event` object with `yakl::record_event(Stream)`:
 
+```C++
+yakl::Event my_event = yakl::record_event(my_stream);
+```
+
+You can barrier host work until the event is completed with `my_event.fence()`, test whether it's completed with `my_event.completed()`, and tell a stream to barrier future work in that stream until the event is completed with `my_stream2.wait_on_event(my_event);`. If you have an event object, and you want to record a new event, overwriting the old event, you can use `event.record()`. 
+
+## Getting the underlying backend types
+
+You can grab the underlying CUDA, HIP, SYCL, etc. stream and event type with `my_stream.get_real_stream()` and `my_event.get_real_event()`. 
 
 ## Compiling to enable multiple streams
 
+You need to pass `-DYAKL_ENABLE_STREAMS` to the compiler flags CPP macro definitions to enable multiple streams. If you do not pass this flag, all streams will be the default stream, even if you call `yakl::create_stream()`. The reason is that there are areas where performance can degrade when streams are enabled, such as non-streamed operators like setting an array equal to a scalar value. Once streams are enabled, `my_array = 5;` will have `yakl::fence();` before and after the operation to guarantee correctness with existing streams because operator overloads cannot use a stream parameter and must be performed in the default stream. 

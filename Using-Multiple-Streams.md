@@ -1,0 +1,34 @@
+Accelerator devices typically have a concept of a "stream" or "queue", where work within a stream is performed in order, but work between different streams is not performed in order. This provides a means of overlapping multiple kernels on the same device. One situation where this can be beneficial is if each kernel few enough threads per stream that it cannot span the entire accelerator device but contains a fairly large amount of work. Executing this is parallel streams will enable more of the device to be used at a time.
+
+## Coding Multiple Streams with YAKL
+
+YAKL exposes streams through a fairly simple API, and all asynchronous kernels, functions, and intrinsics accept an optional stream parameter. 
+
+First, to create a YAKL stream, you use the `yakl::create_stream()` function:
+
+```C++
+yakl::Stream my_stream = yakl::create_stream();
+```
+
+This object can be passed as an optional parameter to functions that are asynchronous, e.g.:
+
+```C++
+array1.deep_copy_to(array2,my_stream);
+yakl::intrinsics::sum(array2,my_stream);
+```
+
+You can place a barrier until all work in a stream is completed by using the stream object's `fence()` method, and you can test whether all previously queued work in the stream is completed with the `completed()` method:
+
+```C++
+my_stream.fence();
+if (my_stream.completed()) { // Work that depends on completion of my_stream's work }
+```
+
+All stream objects default to the "default stream" when the stream is created. Unless the user calls `stream_object.create()` or gets the stream from `yakl::create_stream()`, the stream is the "default stream". You can test whether a given object is the default stream with `my_stream.is_default_stream()`.
+
+## Stream Events
+
+
+
+## Compiling to enable multiple streams
+

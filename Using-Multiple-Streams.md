@@ -85,6 +85,9 @@ a.deallocate();
 yakl::Array<float,1> b("b",1024);
 yakl::parallel_for( YAKL_AUTO_LABEL() , nx , YAKL_LAMBDA (int i) { b(i) = 2.; } ,
                     yakl::DefaultLaunchConfig.set_stream(stream2) );
+// Similarly, we don't want "b" aliased until it's done being used.
+b.add_stream_dependency(stream2);
+// ...
 ```
 
 In the previous example without the line `a.add_stream_dependency(stream1)`, the result after the second kernel is indeterminant due to a race condition due to `b` possibly aliasing `a`.

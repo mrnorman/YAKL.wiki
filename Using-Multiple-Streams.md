@@ -26,6 +26,17 @@ if (my_stream.completed()) { // Work that depends on completion of my_stream's w
 
 All stream objects default to the "default stream" when the stream is created. Unless the user calls `stream_object.create()` or gets the stream from `yakl::create_stream()`, the stream is the "default stream". You can test whether a given object is the default stream with `my_stream.is_default_stream()`.
 
+### Launching `parallel_for` and `parallel_outer` in a stream
+
+To perform a `parallel_for` or `parallel_outer` launch in a given stream, you need to pass the optional `LaunchConfig` parameter. The most convenient way to do this is `yakl::DefaultLaunchConfig.set_stream(my_stream)`. E.g.:
+
+```C++
+yakl::c::parallel_for( YAKL_AUTO_LABEL() , yakl::Bounds<2>(nx,ny) ,
+                       YAKL_LAMBDA (int i, int j) {
+  // Some work
+} , yakl::DefaultLanchConfig.set_stream(my_stream) );
+```
+
 ## Stream Events
 
 There are times when you need to have streams synchronize on certain parts of the workflow. This is where `Event` objects come in. You can create an `Event` object with `yakl::record_event(Stream)`:
@@ -43,3 +54,9 @@ You can grab the underlying CUDA, HIP, SYCL, etc. stream and event type with `my
 ## Compiling to enable multiple streams
 
 You need to pass `-DYAKL_ENABLE_STREAMS` to the compiler flags CPP macro definitions to enable multiple streams. If you do not pass this flag, all streams will be the default stream, even if you call `yakl::create_stream()`. The reason is that there are areas where performance can degrade when streams are enabled, such as non-streamed operators like setting an array equal to a scalar value. Once streams are enabled, `my_array = 5;` will have `yakl::fence();` before and after the operation to guarantee correctness with existing streams because operator overloads cannot use a stream parameter and must be performed in the default stream. 
+
+## **IMPORTANT**: Pool allocator and streams
+
+When using streams with the pool allocator enabled (which it is by default), you need to remember that the pool allocator is non-blocking and shared among all streams. Therefore, if you **allocate and deallocate during runtime while multiple streams are active**, you may run into pointer aliasing issues between your streams. For instance:
+
+

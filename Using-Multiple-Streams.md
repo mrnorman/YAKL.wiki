@@ -61,7 +61,7 @@ When using streams with the pool allocator enabled (which it is by default), you
 
 * Launch kernel that uses array `a` in `stream1`
 * Deallocate `a`
-* Allocate `b` // At this point, `b` **might** have the same pointer as `a`
+* Allocate `b` -- At this point, `b` **might** have the same pointer as `a`
 * Launch kernel that uses `b` in `stream2`
 
 The kernel in `stream2` can run at the same time as the kernel in `stream1`, and `b` can have the same or overlapping underlying pointer as `a`. This means you can have a race condition between the two kernels. To overcome this possibility, if you allocate and deallocate during runtime with multiple streams active, you need to register which streams a given array is used in **before you deallocate it**. You can do this after the variable is created with `a.add_stream_dependency(stream1);`. This way, `a` won't be released from the pool until all work in `stream1` is completed up to the point that you deallocate `a`. Therefore, its pointer cannot alias with another variable until its actually done being used.

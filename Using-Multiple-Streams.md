@@ -72,7 +72,13 @@ auto stream2 = yakl::create_stream();
 yakl::Array<float,1> a("a",1024);
 yakl::parallel_for( YAKL_AUTO_LABEL() , nx , YAKL_LAMBDA (int i) { a(i) = 1.; } ,
                     yakl::DefaultLaunchConfig.set_stream(stream1) );
+// Tells YAKL that whenever "a" is deallocated, wait until existing work in stream1 completes
+//    before releasing its pointer from the pool.
 a.add_stream_dependency( stream1 );
+// A separate event is created in each dependent stream at this deallocation point. The pointer
+//    will not actually be released from the pool until all of those created events complete.
+//    Therefore, the data "a" points to cannot be aliased until all previous streams using "a"
+//    complete.
 a.deallocate();
 yakl::Array<float,1> b("b",1024);  // "b" cannot alias "a" while the previous kernel still runs
 yakl::parallel_for( YAKL_AUTO_LABEL() , nx , YAKL_LAMBDA (int i) { b(i) = 2.; } ,

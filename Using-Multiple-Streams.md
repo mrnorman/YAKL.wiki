@@ -28,7 +28,7 @@ All stream objects default to the "default stream" when the stream is created. U
 
 ### Launching `parallel_for` and `parallel_outer` in a stream
 
-To perform a `parallel_for` or `parallel_outer` launch in a given stream, you need to pass the optional `LaunchConfig` parameter. The most convenient way to do this is `yakl::DefaultLaunchConfig.set_stream(my_stream)`. E.g.:
+To perform a `parallel_for` or `parallel_outer` launch in a given stream, you need to pass the optional `LaunchConfig` parameter. The most convenient way to do this is `yakl::DefaultLaunchConfig().set_stream(my_stream)`. E.g.:
 
 ```C++
 yakl::c::parallel_for( YAKL_AUTO_LABEL() , yakl::Bounds<2>(nx,ny) ,
@@ -71,7 +71,7 @@ auto stream1 = yakl::create_stream();
 auto stream2 = yakl::create_stream();
 yakl::Array<float,1> a("a",1024);
 yakl::parallel_for( YAKL_AUTO_LABEL() , nx , YAKL_LAMBDA (int i) { a(i) = 1.; } ,
-                    yakl::DefaultLaunchConfig.set_stream(stream1) );
+                    yakl::DefaultLaunchConfig().set_stream(stream1) );
 // Tells YAKL that whenever "a" is deallocated, wait until existing work in stream1 completes
 //    before releasing its pointer from the pool.
 a.add_stream_dependency( stream1 );
@@ -84,7 +84,7 @@ a.deallocate();
 //    is still being used.
 yakl::Array<float,1> b("b",1024);
 yakl::parallel_for( YAKL_AUTO_LABEL() , nx , YAKL_LAMBDA (int i) { b(i) = 2.; } ,
-                    yakl::DefaultLaunchConfig.set_stream(stream2) );
+                    yakl::DefaultLaunchConfig().set_stream(stream2) );
 // Similarly, we don't want "b" aliased until it's done being used.
 b.add_stream_dependency(stream2);
 // ...

@@ -2,11 +2,14 @@
 ## A Simple C++ Framework for Performance Portability and Fortran Code Porting
 Author: Matt Norman (Oak Ridge National Laboratory) - [mrnorman.github.io](https://mrnorman.github.io)
 
-Contributors:
+## Contributors:
 * Matt Norman (Oak Ridge National Laboratory)
-* Isaac Lyngaas (Oak Ridge National Laboratory)
 * Abhishek Bagusetty (Argonne National Laboratory)
+* Isaac Lyngaas (Oak Ridge National Laboratory)
+* Sarat Sreepath (Oak Ridge National Laboratory)
 * Mark Berrill (Oak Ridge National Laboratory)
+* Pierre Kestener (Institut de Recherche sur les lois Fondamentales de l'Univers)
+
 
 ## [Full YAKL API documentation](https://mrnorman.github.io/yakl_api/html/index.html)
 

@@ -6,7 +6,7 @@ Author: Matt Norman (Oak Ridge National Laboratory) - [mrnorman.github.io](https
 * Matt Norman (Oak Ridge National Laboratory)
 * Abhishek Bagusetty (Argonne National Laboratory)
 * Isaac Lyngaas (Oak Ridge National Laboratory)
-* Sarat Sreepath (Oak Ridge National Laboratory)
+* Sarat Sreepathi (Oak Ridge National Laboratory)
 * Mark Berrill (Oak Ridge National Laboratory)
 * Pierre Kestener (Institut de Recherche sur les lois Fondamentales de l'Univers)
 

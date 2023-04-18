@@ -27,7 +27,7 @@ YAKL_EXECUTE_ON_HOST_ONLY( std::cout << "Inform the user: " << __FILE__ << ": " 
 YAKL_EXECUTE_ON_DEVICE_ONLY( printf("Inform the user\n") )
 ```
 
-In this case, it's not so bad, but if there were functions in there, on non-separate memory backends, the function would execute **twice**, which may result is undesired behavior.
+In this case, it's not so bad, but if there were functions in there, on non-separate memory backends, the function would execute **twice** for non-separate-memory backends but only once for separate memory backends, which will result in inconsistent and likely incorrect behavior among the backends.
 
 ## When you encounter an error
 

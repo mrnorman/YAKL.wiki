@@ -15,6 +15,8 @@ Author: Matt Norman (Oak Ridge National Laboratory) - [mrnorman.github.io](https
 
 ## [Known issues](https://github.com/mrnorman/YAKL/wiki/Known-Issues)
 
+## CDash: https://my.cdash.org/index.php?project=YAKL
+
 ## Example YAKL Usage
 For a self-contained example of how to use YAKL, please checkout the `cpp/` folder of the miniWeather repo
 * https://github.com/mrnorman/miniWeather

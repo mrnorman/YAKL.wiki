@@ -31,6 +31,7 @@ For a self-contained example of how to use YAKL, please checkout the `cpp/` fold
 * [`SArray` and `FSArray` Statically-sized Arrays, C-style and Fortran-style, ](https://github.com/mrnorman/YAKL/wiki/Multi-Dimensional-Statically-Sized-Arrays)
 * [Parallel Reductions (`minval`, `maxval`, `sum`, and `product`)](https://github.com/mrnorman/YAKL/wiki/Parallel-Reductions)
 * [Atomics (`atomicAdd`, `atomicMin`, `atomicMax`)](https://github.com/mrnorman/YAKL/wiki/Atomics)
+* [Using Multiple GPUs with YAKL](https://github.com/mrnorman/YAKL/wiki/Using-Multiple-GPUs-with-YAKL)
 * [Scalar Live-Out](https://github.com/mrnorman/YAKL/wiki/ScalarLiveOut)
 * [YAKL's Fortran Intrinsics Library](https://github.com/mrnorman/YAKL/wiki/Limited-Fortran-Intrinsics-Library)
 * [`YAKL_INLINE` and Calling Class Methods from Kernels](https://github.com/mrnorman/YAKL/wiki/YAKL_INLINE-and-Calling-Class-Methods-from-Kernels)
